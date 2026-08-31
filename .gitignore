@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# Testing
+/coverage
+
+# Next.js Build Output
+/.next/
+/out/
+
+# Production Build
+/build
+/dist
+
+# Environment Variables & Secrets (PENTING: Jangan di-commit ke Git)
+.env*.local
+.env
+!.env.example
+
+# OS Generated Files
+.DS_Store
+*.pem
+
+# IDE / Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary Excel output / test scripts
+*.tmp
+test-*.mjs
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel
+.vercel
