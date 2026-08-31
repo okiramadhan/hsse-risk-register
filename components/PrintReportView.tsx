@@ -2,7 +2,7 @@
 
 import React from "react";
 import { RiskItem } from "@/types/risk";
-import { getRiskLevel, CONTROL_TYPE_SHORT } from "@/lib/riskUtils";
+import { getRiskLevel, CONTROL_TYPE_SHORT, getActiveControlsList } from "@/lib/riskUtils";
 import { ShieldCheck, Printer, ArrowLeft } from "lucide-react";
 
 interface PrintReportViewProps {
@@ -33,7 +33,7 @@ export const PrintReportView: React.FC<PrintReportViewProps> = ({ risks, onBack 
         </div>
         <button
           onClick={triggerPrint}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#005BAA] hover:bg-[#004C8C] text-white font-bold text-xs shadow-md"
         >
           <Printer className="w-4 h-4" />
           <span>Cetak Sekarang (Print / PDF)</span>
@@ -44,15 +44,15 @@ export const PrintReportView: React.FC<PrintReportViewProps> = ({ risks, onBack 
       <div className="max-w-7xl mx-auto border border-slate-300 print:border-none p-6 print:p-0">
         
         {/* Header Document */}
-        <div className="border-b-2 border-slate-900 pb-4 mb-4 flex justify-between items-start">
+        <div className="border-b-2 border-slate-900 pb-4 mb-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="w-10 h-10 text-slate-900" />
+            <ShieldCheck className="w-10 h-10 text-[#005BAA]" />
             <div>
-              <h1 className="text-xl font-extrabold tracking-tight uppercase">
-                HSSE RISK REGISTER & HIRADC ASSESSMENT REPORT
+              <h1 className="text-lg font-black tracking-tight text-slate-900 uppercase">
+                HSSE RISK REGISTER & HIRADC REPORT
               </h1>
               <p className="text-xs text-slate-600 font-medium">
-                Sistem Manajemen Keselamatan, Kesehatan Kerja, Keamanan, & Lindungan Lingkungan
+                Hazard Identification, Risk Assessment & Determining Control
               </p>
             </div>
           </div>
@@ -90,15 +90,47 @@ export const PrintReportView: React.FC<PrintReportViewProps> = ({ risks, onBack 
                   <td className="border border-slate-400 p-1.5">{item.hazard_threat}</td>
                   <td className="border border-slate-400 p-1.5">{item.aspect_category}</td>
                   <td className="border border-slate-400 p-1.5">{item.risk_description || item.impact_category}</td>
-                  <td className="border border-slate-400 p-1.5">
-                    <strong>[{item.existing_control_type}]</strong> {item.existing_control_desc}
+                  <td className="border border-slate-400 p-1.5 text-xs">
+                    {(() => {
+                      const list = getActiveControlsList(
+                        item.existing_controls,
+                        item.existing_control_type,
+                        item.existing_control_desc
+                      );
+                      if (list.length === 0) return "-";
+                      return (
+                        <div className="space-y-1">
+                          {list.map((c, i) => (
+                            <div key={i}>
+                              <strong>[{c.type}]</strong> {c.desc}
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="border border-slate-400 p-1 text-center font-bold">
                     {item.initial_likelihood}×{item.initial_severity}={item.initial_risk_score}
                     <div className="text-[8px] uppercase">{getRiskLevel(item.initial_risk_score)}</div>
                   </td>
-                  <td className="border border-slate-400 p-1.5">
-                    <strong>[{item.additional_control_type}]</strong> {item.additional_control_desc}
+                  <td className="border border-slate-400 p-1.5 text-xs">
+                    {(() => {
+                      const list = getActiveControlsList(
+                        item.additional_controls,
+                        item.additional_control_type,
+                        item.additional_control_desc
+                      );
+                      if (list.length === 0) return "-";
+                      return (
+                        <div className="space-y-1">
+                          {list.map((c, i) => (
+                            <div key={i}>
+                              <strong>[{c.type}]</strong> {c.desc}
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="border border-slate-400 p-1 text-center font-bold">
                     {item.residual_likelihood}×{item.residual_severity}={item.residual_risk_score}

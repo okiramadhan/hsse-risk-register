@@ -237,7 +237,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-100/90 text-slate-900 flex flex-col font-sans">
       {/* Top Navigation with Session Info */}
       <Header
         onOpenCreateModal={handleOpenCreateModal}
@@ -251,9 +251,9 @@ export default function DashboardPage() {
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-            <Loader2 className="w-8 h-8 animate-spin text-emerald-400 mb-3" />
-            <p className="text-sm">Memuat Data Risk Register dari Database...</p>
+          <div className="flex flex-col items-center justify-center py-20 text-slate-500">
+            <Loader2 className="w-8 h-8 animate-spin text-[#005BAA] mb-3" />
+            <p className="text-sm font-medium">Memuat Data Risk Register dari Database...</p>
           </div>
         ) : (
           <>
@@ -297,8 +297,13 @@ export default function DashboardPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800 bg-slate-900/60 py-4 text-center text-xs text-slate-500">
-        <p>HSSE Risk Management System & HIRADC Assessment Tool • Designed for Safety Compliance & ISO 45001 / ISO 14001</p>
+      <footer className="border-t border-slate-800 bg-slate-900/60 py-4 text-center text-xs text-slate-400 space-y-1">
+        <p className="font-semibold text-slate-300">
+          PT Pertamina EP Cepu • Regional 2 • Zona 12 • Jambaran Tiung Biru (JTB)
+        </p>
+        <p className="text-[11px] text-slate-500">
+          HSSE Risk Management System & HIRADC Assessment Tool • Designed for ISO 45001 & ISO 14001 Safety Compliance
+        </p>
       </footer>
 
       {/* HIRADC Form Modal */}

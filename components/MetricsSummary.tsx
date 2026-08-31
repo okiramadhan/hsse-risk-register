@@ -19,9 +19,10 @@ export const MetricsSummary: React.FC<MetricsSummaryProps> = ({
   const counts = {
     total: risks.length,
     low: 0,
-    medium: 0,
+    lowModerate: 0,
+    moderate: 0,
+    moderateHigh: 0,
     high: 0,
-    extreme: 0,
     open: 0,
     inProgress: 0,
     closed: 0,
@@ -30,9 +31,10 @@ export const MetricsSummary: React.FC<MetricsSummaryProps> = ({
   risks.forEach((r) => {
     const level = getRiskLevel(r.initial_risk_score);
     if (level === "Low") counts.low++;
-    else if (level === "Medium") counts.medium++;
+    else if (level === "Low to Moderate") counts.lowModerate++;
+    else if (level === "Moderate") counts.moderate++;
+    else if (level === "Moderate to High") counts.moderateHigh++;
     else if (level === "High") counts.high++;
-    else if (level === "Extreme") counts.extreme++;
 
     if (r.status === "Open") counts.open++;
     else if (r.status === "In Progress") counts.inProgress++;
@@ -42,58 +44,80 @@ export const MetricsSummary: React.FC<MetricsSummaryProps> = ({
   const cards = [
     {
       id: null,
+      category: "Semua",
       label: "Total Teridentifikasi",
+      scoreRange: "Semua Skor",
       count: counts.total,
       badge: `${counts.open} Open`,
-      badgeColor: "bg-slate-800 text-slate-300",
-      dot: "bg-slate-400",
+      badgeColor: "bg-slate-100 text-slate-700 border border-slate-300",
+      dot: "bg-slate-500",
       icon: Layers,
-      textColor: "text-slate-100",
+      textColor: "text-slate-900",
     },
     {
       id: "Low",
-      label: "Low (1 - 4)",
+      category: "Kategori I",
+      label: "Low (1 - 3)",
+      scoreRange: "1 - 3",
       count: counts.low,
       badge: "Dapat Diterima",
-      badgeColor: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
+      badgeColor: "bg-emerald-50 text-emerald-700 border border-emerald-300",
       dot: "bg-emerald-500",
       icon: CheckCircle2,
-      textColor: "text-emerald-400",
+      textColor: "text-emerald-700",
     },
     {
-      id: "Medium",
-      label: "Medium (5 - 9)",
-      count: counts.medium,
-      badge: "Perlu Mitigasi",
-      badgeColor: "bg-amber-500/10 text-amber-400 border border-amber-500/20",
-      dot: "bg-amber-400",
+      id: "Low to Moderate",
+      category: "Kategori II",
+      label: "Low to Moderate (4)",
+      scoreRange: "4",
+      count: counts.lowModerate,
+      badge: "Dapat Ditoleransi",
+      badgeColor: "bg-lime-50 text-lime-800 border border-lime-300",
+      dot: "bg-lime-600",
+      icon: CheckCircle2,
+      textColor: "text-lime-700",
+    },
+    {
+      id: "Moderate",
+      category: "Kategori III",
+      label: "Moderate (5 - 9)",
+      scoreRange: "5 - 9",
+      count: counts.moderate,
+      badge: "ALARP",
+      badgeColor: "bg-amber-50 text-amber-800 border border-amber-300",
+      dot: "bg-amber-500",
       icon: AlertCircle,
-      textColor: "text-amber-400",
+      textColor: "text-amber-700",
+    },
+    {
+      id: "Moderate to High",
+      category: "Kategori IV",
+      label: "Moderate to High (10 - 12)",
+      scoreRange: "10 - 12",
+      count: counts.moderateHigh,
+      badge: "Tdk Ditoleransi",
+      badgeColor: "bg-orange-50 text-orange-800 border border-orange-300",
+      dot: "bg-orange-500",
+      icon: AlertTriangle,
+      textColor: "text-orange-700",
     },
     {
       id: "High",
-      label: "High (10 - 15)",
+      category: "Kategori V",
+      label: "High (15 - 25)",
+      scoreRange: "15 - 25",
       count: counts.high,
-      badge: "Tindakan Cepat",
-      badgeColor: "bg-orange-500/10 text-orange-400 border border-orange-500/20",
-      dot: "bg-orange-500",
-      icon: AlertTriangle,
-      textColor: "text-orange-400",
-    },
-    {
-      id: "Extreme",
-      label: "Extreme (16 - 25)",
-      count: counts.extreme,
-      badge: "Prioritas Kritis",
-      badgeColor: "bg-red-500/10 text-red-400 border border-red-500/20",
-      dot: "bg-red-500",
+      badge: "Tdk Diterima",
+      badgeColor: "bg-red-50 text-red-800 border border-red-300",
+      dot: "bg-[#ED1C24]",
       icon: ShieldAlert,
-      textColor: "text-red-400",
+      textColor: "text-[#ED1C24]",
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
       {cards.map((card) => {
         const isSelected = selectedLevelFilter === card.id;
 
@@ -101,29 +125,33 @@ export const MetricsSummary: React.FC<MetricsSummaryProps> = ({
           <button
             key={card.label}
             onClick={() => onSelectLevelFilter(isSelected ? null : card.id)}
-            className={`text-left rounded-xl p-3.5 bg-slate-900 border transition-all duration-150 relative ${
+            className={`text-left rounded-xl p-3.5 bg-white border transition-all duration-150 relative shadow-sm hover:shadow-md ${
               isSelected
-                ? "border-emerald-500 ring-1 ring-emerald-500 bg-slate-850"
-                : "border-slate-800/90 hover:border-slate-700 hover:bg-slate-850/60"
+                ? "border-[#005BAA] ring-2 ring-[#005BAA]/30 bg-blue-50/40"
+                : "border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/60"
             }`}
           >
-            <div className="flex items-center justify-between gap-1 mb-2">
+            <div className="flex items-center justify-between gap-1 mb-1.5">
               <div className="flex items-center gap-1.5">
                 <span className={`w-2 h-2 rounded-full ${card.dot}`} />
-                <span className="text-[11px] font-semibold text-slate-400">
-                  {card.label}
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  {card.category}
                 </span>
               </div>
-              <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${card.badgeColor}`}>
+              <span className={`text-[8.5px] px-1.5 py-0.5 rounded font-bold ${card.badgeColor}`}>
                 {card.badge}
               </span>
             </div>
 
+            <div className="text-xs font-bold text-slate-800 truncate mb-1">
+              {card.label}
+            </div>
+
             <div className="flex items-baseline justify-between mt-1">
-              <div className={`text-2xl font-extrabold ${card.textColor}`}>
+              <div className={`text-2xl font-black ${card.textColor}`}>
                 {card.count}
               </div>
-              <div className="text-[11px] font-medium text-slate-500">
+              <div className="text-[10px] font-bold text-slate-400">
                 {counts.total > 0 ? `${Math.round((card.count / counts.total) * 100)}%` : "0%"}
               </div>
             </div>

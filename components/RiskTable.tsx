@@ -21,7 +21,8 @@ import { UserSession } from "@/types/auth";
 import {
   getRiskLevel,
   getRiskColorClass,
-  CONTROL_TYPE_SHORT
+  CONTROL_TYPE_SHORT,
+  getActiveControlsList
 } from "@/lib/riskUtils";
 
 interface RiskTableProps {
@@ -130,54 +131,54 @@ export const RiskTable: React.FC<RiskTableProps> = ({
   const getStatusBadge = (status: RiskStatus) => {
     switch (status) {
       case "Closed":
-        return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+        return "bg-emerald-50 text-emerald-800 border-emerald-300";
       case "In Progress":
-        return "bg-amber-500/10 text-amber-400 border-amber-500/20";
+        return "bg-amber-50 text-amber-800 border-amber-300";
       case "Open":
       default:
-        return "bg-red-500/10 text-red-400 border-red-500/20";
+        return "bg-red-50 text-red-800 border-red-300";
     }
   };
 
   const getAspectBadge = (aspect: AspectCategory) => {
     switch (aspect) {
       case "Safety":
-        return "bg-rose-500/10 text-rose-400 border-rose-500/20";
+        return "bg-rose-50 text-rose-800 border-rose-200";
       case "Health":
-        return "bg-sky-500/10 text-sky-400 border-sky-500/20";
+        return "bg-sky-50 text-sky-800 border-sky-200";
       case "Environment":
-        return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+        return "bg-emerald-50 text-emerald-800 border-emerald-200";
       case "Security":
-        return "bg-indigo-500/10 text-indigo-400 border-indigo-500/20";
+        return "bg-indigo-50 text-indigo-800 border-indigo-200";
       case "Social":
-        return "bg-violet-500/10 text-violet-400 border-violet-500/20";
+        return "bg-violet-50 text-violet-800 border-violet-200";
       default:
-        return "bg-slate-800 text-slate-300";
+        return "bg-slate-100 text-slate-700";
     }
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-lg">
+    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
       
       {/* Table Top Controls & Search Bar */}
-      <div className="p-4 sm:p-5 border-b border-slate-800 space-y-3">
+      <div className="p-4 sm:p-5 border-b border-slate-200 space-y-3 bg-slate-50/50">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-extrabold text-slate-900">
                 Master Data Risk Register (HIRADC)
               </h2>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-normal">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">
                 {sortedRisks.length} dari {risks.length} Data
               </span>
               {isManager && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                  <ShieldAlert className="w-3 h-3" />
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
+                  <ShieldAlert className="w-3 h-3 text-amber-700" />
                   Manager Mode: Approval Actions Enabled
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500 font-medium">
               Daftar identifikasi bahaya dan evaluasi efektivitas pengendalian risiko operasional.
             </p>
           </div>
@@ -185,25 +186,25 @@ export const RiskTable: React.FC<RiskTableProps> = ({
           {/* Active Filter Tags */}
           <div className="flex flex-wrap items-center gap-2">
             {selectedLevelFilter && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-[#005BAA]/10 text-[#005BAA] border border-[#005BAA]/30">
                 <span>Filter Level: {selectedLevelFilter}</span>
                 <button
                   onClick={onClearLevelFilter}
-                  className="hover:text-red-400 font-bold ml-1"
+                  className="hover:text-red-600 font-black ml-1 text-sm"
                 >
                   ×
                 </button>
               </span>
             )}
             {matrixCellFilter && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-800 text-emerald-300 border border-emerald-500/30">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-900 border border-blue-300">
                 <span>
                   Matrix {matrixCellFilter.mode === "initial" ? "Initial" : "Residual"}: L
                   {matrixCellFilter.likelihood} × S{matrixCellFilter.severity}
                 </span>
                 <button
                   onClick={onClearMatrixFilter}
-                  className="hover:text-red-400 font-bold ml-1"
+                  className="hover:text-red-600 font-black ml-1 text-sm"
                 >
                   ×
                 </button>
@@ -216,13 +217,13 @@ export const RiskTable: React.FC<RiskTableProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2">
           {/* Search Box */}
           <div className="lg:col-span-6 relative">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Cari aktivitas, potensi bahaya, PIC, regulasi..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs bg-slate-950 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              className="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#005BAA] focus:ring-1 focus:ring-[#005BAA]"
             />
           </div>
 
@@ -231,7 +232,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({
             <select
               value={aspectFilter}
               onChange={(e) => setAspectFilter(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-emerald-500"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#005BAA] font-medium"
             >
               <option value="ALL">Semua Kategori Aspek (HSSE)</option>
               <option value="Safety">Safety</option>
@@ -247,7 +248,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-emerald-500"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#005BAA] font-medium"
             >
               <option value="ALL">Semua Status Tindakan</option>
               <option value="Open">🔴 Open</option>
@@ -259,9 +260,9 @@ export const RiskTable: React.FC<RiskTableProps> = ({
       </div>
 
       {/* Table Content */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs text-slate-300">
-          <thead className="bg-slate-950/80 text-slate-400 uppercase tracking-wider text-[10px] font-semibold border-b border-slate-800">
+      <div className="overflow-x-auto bg-white">
+        <table className="w-full text-left text-xs text-slate-700">
+          <thead className="bg-slate-100 text-slate-700 uppercase tracking-wider text-[10px] font-bold border-b border-slate-200">
             <tr>
               <th className="py-3 px-3.5 w-16">ID</th>
               <th className="py-3 px-3.5 min-w-[220px]">Aktivitas & Bahaya</th>
@@ -269,7 +270,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({
               <th className="py-3 px-3.5 min-w-[180px]">Kendali Eksisting</th>
               <th
                 onClick={() => handleSort("initial_risk_score")}
-                className="py-3 px-3.5 w-28 cursor-pointer hover:text-white transition"
+                className="py-3 px-3.5 w-28 cursor-pointer hover:text-slate-900 transition"
               >
                 <div className="flex items-center gap-1">
                   <span>Initial Risk</span>
@@ -279,7 +280,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({
               <th className="py-3 px-3.5 min-w-[200px]">Kendali Tambahan (Mitigasi)</th>
               <th
                 onClick={() => handleSort("residual_risk_score")}
-                className="py-3 px-3.5 w-28 cursor-pointer hover:text-white transition"
+                className="py-3 px-3.5 w-28 cursor-pointer hover:text-slate-900 transition"
               >
                 <div className="flex items-center gap-1">
                   <span>Residual Risk</span>
@@ -291,10 +292,10 @@ export const RiskTable: React.FC<RiskTableProps> = ({
               <th className="py-3 px-3.5 w-28 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-slate-200">
             {sortedRisks.length === 0 ? (
               <tr>
-                <td colSpan={10} className="py-12 text-center text-slate-500">
+                <td colSpan={10} className="py-12 text-center text-slate-400">
                   <Layers className="w-8 h-8 mx-auto mb-2 opacity-40" />
                   <p className="text-sm font-medium">Tidak ada data risiko yang cocok dengan kriteria filter.</p>
                 </td>
@@ -309,23 +310,23 @@ export const RiskTable: React.FC<RiskTableProps> = ({
                 return (
                   <tr
                     key={item.id}
-                    className="hover:bg-slate-800/40 transition-colors group"
+                    className="hover:bg-blue-50/40 transition-colors group"
                   >
                     {/* ID */}
-                    <td className="py-3 px-3.5 font-mono text-[11px] font-semibold text-slate-400">
+                    <td className="py-3 px-3.5 font-mono text-[11px] font-bold text-slate-500">
                       {String(item.id)}
                     </td>
 
                     {/* Aktivitas & Bahaya */}
                     <td className="py-3 px-3.5">
-                      <div className="font-semibold text-slate-100 text-xs line-clamp-2">
+                      <div className="font-bold text-slate-900 text-xs line-clamp-2">
                         {item.activity}
                       </div>
-                      <div className="text-[11px] text-red-300/90 mt-0.5 line-clamp-2 font-medium">
+                      <div className="text-[11px] text-red-700 mt-0.5 line-clamp-2 font-medium">
                         ⚠️ {item.hazard_threat}
                       </div>
                       {item.risk_description && (
-                        <div className="text-[10px] text-slate-400 mt-1 line-clamp-1 italic">
+                        <div className="text-[10px] text-slate-500 mt-1 line-clamp-1 italic">
                           Dampak: {item.risk_description}
                         </div>
                       )}
@@ -334,28 +335,44 @@ export const RiskTable: React.FC<RiskTableProps> = ({
                     {/* Aspek / Dampak */}
                     <td className="py-3 px-3.5 space-y-1">
                       <div>
-                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${getAspectBadge(item.aspect_category)}`}>
+                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${getAspectBadge(item.aspect_category)}`}>
                           {item.aspect_category}
                         </span>
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-slate-500 font-medium">
                         {item.impact_category}
                       </div>
                     </td>
 
-                    {/* Existing Control */}
+                    {/* Existing Control (Multi-Hierarchy) */}
                     <td className="py-3 px-3.5">
-                      <span className="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 mb-1">
-                        {CONTROL_TYPE_SHORT[item.existing_control_type] || item.existing_control_type}
-                      </span>
-                      <p className="text-[11px] text-slate-300 line-clamp-2">
-                        {item.existing_control_desc || "-"}
-                      </p>
+                      {(() => {
+                        const exList = getActiveControlsList(
+                          item.existing_controls,
+                          item.existing_control_type,
+                          item.existing_control_desc
+                        );
+                        if (exList.length === 0) {
+                          return <span className="text-[11px] text-slate-400 italic">-</span>;
+                        }
+                        return (
+                          <div className="space-y-1.5 max-w-xs">
+                            {exList.map((c, i) => (
+                              <div key={i} className="text-[11px] text-slate-700 leading-snug">
+                                <span className="inline-block text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-900 border border-amber-300 mr-1.5">
+                                  {c.type}
+                                </span>
+                                <span className="line-clamp-2">{c.desc}</span>
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      })()}
                     </td>
 
                     {/* Initial Risk Score */}
                     <td className="py-3 px-3.5">
-                      <div className={`inline-flex flex-col items-center justify-center px-2.5 py-1 rounded-lg border ${initColor.badge}`}>
+                      <div className={`inline-flex flex-col items-center justify-center px-2.5 py-1 rounded-lg border shadow-xs ${initColor.badge}`}>
                         <div className="font-black text-xs">
                           {item.initial_likelihood} × {item.initial_severity} = {item.initial_risk_score}
                         </div>
@@ -365,25 +382,42 @@ export const RiskTable: React.FC<RiskTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Additional Control */}
+                    {/* Additional Control (Multi-Hierarchy) */}
                     <td className="py-3 px-3.5">
-                      <span className="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-700/60 mb-1">
-                        {CONTROL_TYPE_SHORT[item.additional_control_type] || item.additional_control_type}
-                      </span>
-                      <p className="text-[11px] text-slate-300 line-clamp-2">
-                        {item.additional_control_desc || "-"}
-                      </p>
-                      {item.legal_standard && (
-                        <div className="text-[10px] text-slate-400 mt-1 line-clamp-1 flex items-center gap-1">
-                          <BookOpen className="w-2.5 h-2.5 flex-shrink-0" />
-                          <span>{item.legal_standard}</span>
-                        </div>
-                      )}
+                      {(() => {
+                        const addList = getActiveControlsList(
+                          item.additional_controls,
+                          item.additional_control_type,
+                          item.additional_control_desc
+                        );
+                        return (
+                          <div className="space-y-1.5 max-w-xs">
+                            {addList.length === 0 ? (
+                              <span className="text-[11px] text-slate-400 italic">-</span>
+                            ) : (
+                              addList.map((c, i) => (
+                                <div key={i} className="text-[11px] text-slate-700 leading-snug">
+                                  <span className="inline-block text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-900 border border-emerald-300 mr-1.5">
+                                    {c.type}
+                                  </span>
+                                  <span className="line-clamp-2">{c.desc}</span>
+                                </div>
+                              ))
+                            )}
+                            {item.legal_standard && (
+                              <div className="text-[10px] text-slate-500 pt-1 border-t border-slate-200 line-clamp-1 flex items-center gap-1">
+                                <BookOpen className="w-2.5 h-2.5 flex-shrink-0 text-slate-400" />
+                                <span>{item.legal_standard}</span>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </td>
 
                     {/* Residual Risk Score */}
                     <td className="py-3 px-3.5">
-                      <div className={`inline-flex flex-col items-center justify-center px-2.5 py-1 rounded-lg border ${resColor.badge}`}>
+                      <div className={`inline-flex flex-col items-center justify-center px-2.5 py-1 rounded-lg border shadow-xs ${resColor.badge}`}>
                         <div className="font-black text-xs">
                           {item.residual_likelihood} × {item.residual_severity} = {item.residual_risk_score}
                         </div>
@@ -395,11 +429,11 @@ export const RiskTable: React.FC<RiskTableProps> = ({
 
                     {/* PIC & Due Date */}
                     <td className="py-3 px-3.5">
-                      <div className="font-medium text-slate-200 text-[11px] flex items-center gap-1">
-                        <UserCheck className="w-3 h-3 text-slate-400 flex-shrink-0" />
+                      <div className="font-semibold text-slate-800 text-[11px] flex items-center gap-1">
+                        <UserCheck className="w-3 h-3 text-slate-500 flex-shrink-0" />
                         <span className="truncate">{item.pic || "-"}</span>
                       </div>
-                      <div className="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
+                      <div className="text-[10px] text-slate-500 mt-1 flex items-center gap-1 font-medium">
                         <Clock className="w-2.5 h-2.5 flex-shrink-0" />
                         <span>{item.due_date || "-"}</span>
                       </div>
@@ -414,30 +448,30 @@ export const RiskTable: React.FC<RiskTableProps> = ({
 
                     {/* Actions */}
                     <td className="py-3 px-3.5 text-center">
-                      <div className="flex items-center justify-center gap-1.5">
-                        {/* Manager-only Quick Approve / Close button */}
+                      <div className="flex items-center justify-center gap-1">
+                        {/* Manager Quick-Action Approval Button */}
                         {isManager && item.status !== "Closed" && (
                           <button
                             onClick={() => onApproveRisk?.(item)}
-                            title="Manager: Approve & Close Risk Mitigasi"
-                            className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition shadow-sm"
+                            title="Setujui & Verifikasi Tindakan Selesai (Closed)"
+                            className="p-1 rounded-lg text-emerald-700 hover:text-emerald-900 hover:bg-emerald-100 transition border border-emerald-300"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
                           </button>
                         )}
 
                         <button
                           onClick={() => onEdit(item)}
-                          title="Edit Risk"
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/60"
+                          title="Edit Data Risiko"
+                          className="p-1 rounded-lg text-slate-500 hover:text-[#005BAA] hover:bg-blue-50 transition border border-transparent hover:border-blue-200"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         
                         <button
                           onClick={() => onDelete(item)}
-                          title="Delete Risk"
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-red-950/80 text-slate-300 hover:text-red-400 transition border border-slate-700/60 hover:border-red-800/60"
+                          title="Hapus Data Risiko"
+                          className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition border border-transparent hover:border-red-200"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

@@ -68,45 +68,76 @@ export async function fetchRisks(): Promise<RiskItem[]> {
   return getLocalData();
 }
 
+// Helper to format payload for Supabase database compatibility
+function formatSupabasePayload(item: any) {
+  const { initial_risk_score, residual_risk_score, id, created_at, ...cleaned } = item;
+
+  // Ensure single-string fields exist even if multi-controls are used
+  if (!cleaned.existing_control_desc && cleaned.existing_controls) {
+    const list = Object.entries(cleaned.existing_controls)
+      .filter(([_, v]) => typeof v === "string" && v.trim().length > 0)
+      .map(([k, v]) => `[${k}] ${v}`);
+    if (list.length > 0) {
+      cleaned.existing_control_desc = list.join('; ');
+      cleaned.existing_control_type = 'AC';
+    }
+  }
+
+  if (!cleaned.additional_control_desc && cleaned.additional_controls) {
+    const list = Object.entries(cleaned.additional_controls)
+      .filter(([_, v]) => typeof v === "string" && v.trim().length > 0)
+      .map(([k, v]) => `[${k}] ${v}`);
+    if (list.length > 0) {
+      cleaned.additional_control_desc = list.join('; ');
+      cleaned.additional_control_type = 'EC';
+    }
+  }
+
+  return cleaned;
+}
+
 export async function createRisk(item: RiskFormData): Promise<RiskItem> {
   const initialScore = calculateRiskScore(item.initial_likelihood, item.initial_severity);
   const residualScore = calculateRiskScore(item.residual_likelihood, item.residual_severity);
 
   if (isSupabaseConfigured && supabase) {
-    // Note: Do not send initial_risk_score and residual_risk_score if they are generated columns in Supabase
-    const { initial_risk_score, residual_risk_score, id, created_at, ...supabaseInsertData } = item as any;
+    const payload = formatSupabasePayload(item);
 
     try {
-      // First attempt without generated columns
-      const { data, error } = await supabase
+      // 1. Try inserting full payload (including jsonb columns if they exist)
+      let { data, error } = await supabase
         .from('risks')
-        .insert([supabaseInsertData])
+        .insert([payload])
         .select()
         .single();
 
-      if (!error && data) {
-        return data as RiskItem;
-      }
+      // 2. If error is column missing (e.g. additional_controls or existing_controls column not yet in DB schema)
+      if (error && (error.message?.includes('controls') || error.code === 'PGRST204')) {
+        console.warn('Retrying insert without nested JSON columns to match DB schema:', error.message);
+        const fallbackPayload = { ...payload };
+        delete fallbackPayload.existing_controls;
+        delete fallbackPayload.additional_controls;
 
-      // If failed due to non-generated column setup, try with score fields included
-      if (error) {
-        console.warn('First insert attempt result:', error.message);
-        const retryPayload = {
-          ...supabaseInsertData,
-          initial_risk_score: initialScore,
-          residual_risk_score: residualScore,
-        };
-        const { data: retryData, error: retryError } = await supabase
+        const res = await supabase
           .from('risks')
-          .insert([retryPayload])
+          .insert([fallbackPayload])
           .select()
           .single();
+        data = res.data;
+        error = res.error;
+      }
 
-        if (!retryError && retryData) {
-          return retryData as RiskItem;
-        }
-        console.error('Supabase insert failed:', retryError || error);
-        throw retryError || error;
+      if (!error && data) {
+        return {
+          ...data,
+          existing_controls: item.existing_controls || data.existing_controls,
+          additional_controls: item.additional_controls || data.additional_controls,
+        } as RiskItem;
+      }
+
+      if (error) {
+        console.error('Supabase insert failed:', error);
+        throw error;
       }
     } catch (err) {
       console.error('Supabase insert exception:', err);
@@ -141,40 +172,45 @@ export async function updateRisk(id: string | number, item: Partial<RiskFormData
       : undefined;
 
   if (isSupabaseConfigured && supabase) {
-    // Strip generated columns to avoid Postgres 428C9 error
-    const { initial_risk_score, residual_risk_score, id: itemId, created_at, ...supabaseUpdateData } = item as any;
+    const payload = formatSupabasePayload(item);
 
     try {
-      const { data, error } = await supabase
+      // 1. Try full update
+      let { data, error } = await supabase
         .from('risks')
-        .update(supabaseUpdateData)
+        .update(payload)
         .eq('id', id)
         .select()
         .single();
 
-      if (!error && data) {
-        return data as RiskItem;
-      }
+      // 2. If table doesn't have existing_controls / additional_controls jsonb column yet
+      if (error && (error.message?.includes('controls') || error.code === 'PGRST204')) {
+        console.warn('Retrying update without nested JSON columns to match DB schema:', error.message);
+        const fallbackPayload = { ...payload };
+        delete fallbackPayload.existing_controls;
+        delete fallbackPayload.additional_controls;
 
-      // Retry with score fields if not generated
-      if (error) {
-        console.warn('Update attempt with scores retry...');
-        const retryPayload = { ...supabaseUpdateData };
-        if (initialScore !== undefined) retryPayload.initial_risk_score = initialScore;
-        if (residualScore !== undefined) retryPayload.residual_risk_score = residualScore;
-
-        const { data: retryData, error: retryError } = await supabase
+        const res = await supabase
           .from('risks')
-          .update(retryPayload)
+          .update(fallbackPayload)
           .eq('id', id)
           .select()
           .single();
+        data = res.data;
+        error = res.error;
+      }
 
-        if (!retryError && retryData) {
-          return retryData as RiskItem;
-        }
-        console.error('Supabase update failed:', retryError || error);
-        throw retryError || error;
+      if (!error && data) {
+        return {
+          ...data,
+          existing_controls: item.existing_controls || data.existing_controls,
+          additional_controls: item.additional_controls || data.additional_controls,
+        } as RiskItem;
+      }
+
+      if (error) {
+        console.error('Supabase update failed:', error);
+        throw error;
       }
     } catch (err) {
       console.error('Supabase update exception:', err);

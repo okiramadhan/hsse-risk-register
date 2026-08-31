@@ -187,90 +187,120 @@ export async function exportRiskRegisterToExcel(
     });
   }
 
-  // 5. Populate Data Rows with Proper Alignment, Borders, WrapText & Color Highlights
-  risks.forEach((item, index) => {
-    const rowNumber = 12 + index;
-    const dataRow = worksheet.getRow(rowNumber);
-    dataRow.height = 36; // Generous height for multiline text
+  // 5. Populate Data Rows: 5 Hierarchy Sub-rows per Risk Item (EL, SUB, EC, AC, PPE)
+  const hierarchyTypes = ["EL", "SUB", "EC", "AC", "PPE"] as const;
+  let currentRow = 12;
 
+  risks.forEach((item, index) => {
     const initScore = Number(item.initial_risk_score) || (item.initial_likelihood * item.initial_severity);
     const resScore = Number(item.residual_risk_score) || (item.residual_likelihood * item.residual_severity);
 
-    dataRow.values = [
-      index + 1,
-      item.id ? `RSK-${String(item.id).padStart(3, "0")}` : `RSK-${String(index + 1).padStart(3, "0")}`,
-      item.activity || "-",
-      item.hazard_threat || "-",
-      item.impact_category || "People",
-      item.risk_description || "-",
-      item.aspect_category || "Safety",
-      item.existing_control_type || "AC",
-      item.existing_control_desc || "-",
-      Number(item.initial_likelihood) || 1,
-      Number(item.initial_severity) || 1,
-      initScore,
-      item.additional_control_type || "EC",
-      item.additional_control_desc || "-",
-      Number(item.residual_likelihood) || 1,
-      Number(item.residual_severity) || 1,
-      resScore,
-      item.pic || "-",
-      item.due_date || "-",
-      item.status || "Open",
-      resScore,
-      item.legal_standard || "-",
-      "Tidak",
-    ];
+    const exMap = item.existing_controls || {};
+    const addMap = item.additional_controls || {};
 
-    // Helper for risk score color badge
-    const getScoreFill = (score: number): string => {
-      if (score >= 16) return "FFFEE2E2"; // Light Red
-      if (score >= 10) return "FFFFEDD5"; // Light Orange
-      if (score >= 5) return "FFFEF3C7";  // Light Amber/Yellow
-      return "FFD1FAE5";                 // Light Green
-    };
+    const startRow = currentRow;
+    const endRow = currentRow + 4; // 5 rows block
 
-    const getScoreFontColor = (score: number): string => {
-      if (score >= 16) return "FF991B1B"; // Dark Red
-      if (score >= 10) return "FF9A3412"; // Dark Orange
-      if (score >= 5) return "FF92400E";  // Dark Amber
-      return "FF065F46";                 // Dark Green
-    };
+    hierarchyTypes.forEach((hType, hIdx) => {
+      const dataRow = worksheet.getRow(startRow + hIdx);
+      dataRow.height = 24;
 
-    // Format individual cells in the row
-    for (let c = 1; c <= 23; c++) {
-      const cell = dataRow.getCell(c);
-      cell.border = thinBorder;
-      cell.font = { name: "Calibri", size: 9.5, color: { argb: "FF0F172A" } };
+      const exDesc =
+        (hType === "PPE" ? exMap.APD : exMap[hType as keyof typeof exMap]) ||
+        (hIdx === 0 && !exMap.EL && !exMap.SUB && !exMap.EC && !exMap.AC && !exMap.APD ? item.existing_control_desc : "") ||
+        "";
 
-      // Alternating row background
-      if (index % 2 === 1) {
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: "FFF8FAFC" },
-        };
+      const addDesc =
+        (hType === "PPE" ? addMap.APD : addMap[hType as keyof typeof addMap]) ||
+        (hIdx === 0 && !addMap.EL && !addMap.SUB && !addMap.EC && !addMap.AC && !addMap.APD ? item.additional_control_desc : "") ||
+        "";
+
+      dataRow.values = [
+        index + 1,
+        item.id ? `RSK-${String(item.id).padStart(3, "0")}` : `RSK-${String(index + 1).padStart(3, "0")}`,
+        item.activity || "-",
+        item.hazard_threat || "-",
+        item.impact_category || "People",
+        item.risk_description || "-",
+        item.aspect_category || "Safety",
+        hType,
+        exDesc || null,
+        Number(item.initial_likelihood) || 1,
+        Number(item.initial_severity) || 1,
+        initScore,
+        hType,
+        addDesc || null,
+        Number(item.residual_likelihood) || 1,
+        Number(item.residual_severity) || 1,
+        resScore,
+        item.pic || "-",
+        item.due_date || "-",
+        item.status || "Open",
+        resScore,
+        item.legal_standard || "-",
+        "Tidak",
+      ];
+
+      // Format individual cells in the sub-row
+      for (let c = 1; c <= 23; c++) {
+        const cell = dataRow.getCell(c);
+        cell.border = thinBorder;
+        cell.font = { name: "Calibri", size: 9.5, color: { argb: "FF0F172A" } };
+
+        if (index % 2 === 1) {
+          cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FFF8FAFC" },
+          };
+        }
+
+        // Center aligned columns
+        if ([1, 2, 5, 7, 8, 10, 11, 13, 15, 16, 19, 20, 23].includes(c)) {
+          cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+        } else if ([12, 17, 21].includes(c)) {
+          const scoreVal = c === 12 ? initScore : resScore;
+          cell.alignment = { vertical: "middle", horizontal: "center" };
+          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: getScoreFontColor(scoreVal) } };
+          cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: getScoreFill(scoreVal) },
+          };
+        } else {
+          cell.alignment = { vertical: "middle", horizontal: "left", wrapText: true };
+        }
       }
+    });
 
-      // Column specific alignments
-      // Center aligned columns: No, R-ID, Impact, Aspek, Types, Numbers, Scores, DueDate, Status, MAH
-      if ([1, 2, 5, 7, 8, 10, 11, 13, 15, 16, 19, 20, 23].includes(c)) {
-        cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
-      } else if ([12, 17, 21].includes(c)) {
-        // Initial Score (Col 12), Residual Score (Col 17), Current Score (Col 21)
-        const scoreVal = c === 12 ? initScore : resScore;
-        cell.alignment = { vertical: "middle", horizontal: "center" };
-        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: getScoreFontColor(scoreVal) } };
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: getScoreFill(scoreVal) },
-        };
-      } else {
-        // Left aligned text descriptions
-        cell.alignment = { vertical: "middle", horizontal: "left", wrapText: true };
-      }
+    // Helper for risk score color badge (Kategori I to V)
+    function getScoreFill(score: number): string {
+      if (score >= 15) return "FFFEE2E2"; // Light Red (Kat V: 15-25)
+      if (score >= 10) return "FFFFEDD5"; // Light Amber (Kat IV: 10-12)
+      if (score >= 5) return "FFFEF08A";  // Light Yellow (Kat III: 5-9)
+      if (score === 4) return "FFECFCCB"; // Light Lime (Kat II: 4)
+      return "FFD1FAE5";                 // Light Emerald (Kat I: 1-3)
     }
+
+    function getScoreFontColor(score: number): string {
+      if (score >= 15) return "FF991B1B"; // Dark Red
+      if (score >= 10) return "FF9A3412"; // Dark Amber
+      if (score >= 5) return "FF854D0E";  // Dark Yellow
+      if (score === 4) return "FF3F6212"; // Dark Lime
+      return "FF065F46";                 // Dark Emerald
+    }
+
+    // Merge multi-row cells across the 5 rows for this item (except columns H, I, M, N which vary per hierarchy)
+    const colsToMerge = [
+      "A", "B", "C", "D", "E", "F", "G",
+      "J", "K", "L",
+      "O", "P", "Q", "R", "S", "T", "U", "V", "W"
+    ];
+    colsToMerge.forEach((colLetter) => {
+      worksheet.mergeCells(`${colLetter}${startRow}:${colLetter}${endRow}`);
+    });
+
+    currentRow += 5;
   });
 
   // 6. Generate Buffer & Trigger Browser Download
