@@ -120,45 +120,70 @@ export default function LoginPage() {
           {/* Quick Demo Access Buttons */}
           <div className="pt-4 border-t border-slate-200 space-y-3">
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center">
-              Pilih Akun Demo (Klik untuk Auto-Fill)
+              Pilih Role Pengguna (Klik untuk Auto-Fill)
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {/* Staff Button */}
+            <div className="space-y-2">
+              {/* Staff HSSE PMSRM */}
               <button
                 type="button"
                 onClick={() => handleQuickFill("staff@mail.com", "staff123")}
-                className="p-3 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200 hover:border-blue-300 text-left transition group cursor-pointer"
+                className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 text-left transition group cursor-pointer"
               >
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center justify-between mb-0.5">
                   <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                     <UserCheck className="w-3.5 h-3.5 text-[#005BAA]" />
-                    Staff HSSE
+                    Staff HSSE PMSRM
                   </span>
-                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-blue-100 text-[#005BAA] border border-blue-200 font-bold">
-                    Staff
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-blue-100 text-[#005BAA] border border-blue-200 font-bold">
+                    Input & Edit
                   </span>
                 </div>
-                <p className="text-[10px] text-slate-600 font-medium">staff@mail.com</p>
-                <p className="text-[10px] text-slate-400">Pass: staff123</p>
+                <div className="flex items-center justify-between text-[10px] text-slate-500">
+                  <span>staff@mail.com</span>
+                  <span className="font-mono text-slate-400">Pass: staff123</span>
+                </div>
               </button>
 
-              {/* Manager Button */}
+              {/* Senior Analyst HSSE PMSRM (Approval) */}
+              <button
+                type="button"
+                onClick={() => handleQuickFill("senior@mail.com", "senior123")}
+                className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 text-left transition group cursor-pointer"
+              >
+                <div className="flex items-center justify-between mb-0.5">
+                  <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    Senior Analyst HSSE PMSRM
+                  </span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">
+                    Approval & Evaluasi
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-500">
+                  <span>senior@mail.com</span>
+                  <span className="font-mono text-slate-400">Pass: senior123</span>
+                </div>
+              </button>
+
+              {/* Manager HSSE */}
               <button
                 type="button"
                 onClick={() => handleQuickFill("manager@mail.com", "manager123")}
-                className="p-3 rounded-xl bg-slate-50 hover:bg-amber-50/60 border border-slate-200 hover:border-amber-300 text-left transition group cursor-pointer"
+                className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-amber-50/70 border border-slate-200 hover:border-amber-300 text-left transition group cursor-pointer"
               >
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center justify-between mb-0.5">
                   <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                     <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
-                    HSSE Manager
+                    Manager HSSE
                   </span>
-                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 font-bold">
-                    Approval
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200 font-bold">
+                    Executive / Approval
                   </span>
                 </div>
-                <p className="text-[10px] text-slate-600 font-medium">manager@mail.com</p>
-                <p className="text-[10px] text-slate-400">Pass: manager123</p>
+                <div className="flex items-center justify-between text-[10px] text-slate-500">
+                  <span>manager@mail.com</span>
+                  <span className="font-mono text-slate-400">Pass: manager123</span>
+                </div>
               </button>
             </div>
           </div>
@@ -166,7 +191,7 @@ export default function LoginPage() {
 
         {/* Footer info */}
         <p className="text-center text-xs text-slate-400 font-medium">
-          HSSE Management Information System • JTB Field
+          PT Pertamina EP • Regional 2 • Zona 7 HSSE Management System
         </p>
       </div>
     </div>

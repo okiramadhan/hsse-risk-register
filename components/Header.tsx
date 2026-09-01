@@ -20,15 +20,13 @@ export const Header: React.FC<HeaderProps> = ({
   session,
   onLogout,
 }) => {
-  const isManager = session?.role === "Manager";
-
   return (
     <header className="bg-white text-slate-900 border-b border-slate-200 sticky top-0 z-30 shadow-sm relative">
       {/* Pertamina Tricolor Accent Top Stripe */}
       <div className="h-1 w-full bg-gradient-to-r from-[#005BAA] via-[#94C83D] to-[#ED1C24]" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        
+
         {/* Left: Branding */}
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-[#005BAA] rounded-xl shadow-md shadow-blue-500/20 flex-shrink-0">
@@ -40,15 +38,12 @@ export const Header: React.FC<HeaderProps> = ({
                 HSSE Risk Register
               </h1>
             </div>
-            <p className="text-[11px] text-slate-500 hidden sm:block font-medium">
-              Hazard Identification, Risk Assessment & Determining Control
-            </p>
           </div>
         </div>
 
         {/* Right: Actions & User Info */}
         <div className="flex items-center gap-2 sm:gap-3">
-          
+
           {/* Action buttons */}
           <button
             onClick={onPrint}
@@ -82,15 +77,17 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="hidden lg:flex flex-col text-right">
                 <span className="text-xs font-bold text-slate-800 leading-tight">{session.name}</span>
                 <span className="text-[10px] text-slate-500 font-semibold">
-                  {isManager ? "HSSE Manager" : "HSSE Staff"}
+                  {session.role}
                 </span>
               </div>
 
               <div
                 title={`${session.name} (${session.role})`}
                 className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border ${
-                  isManager
+                  session.role === "Manager HSSE"
                     ? "bg-amber-500/10 border-amber-500/40 text-amber-700"
+                    : session.role === "Senior Analyst HSSE PMSRM"
+                    ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-700"
                     : "bg-[#005BAA]/10 border-[#005BAA]/30 text-[#005BAA]"
                 }`}
               >

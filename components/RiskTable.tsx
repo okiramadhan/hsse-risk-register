@@ -35,6 +35,8 @@ interface RiskTableProps {
   onClearLevelFilter: () => void;
   matrixCellFilter: { likelihood: number; severity: number; mode: "initial" | "residual" } | null;
   onClearMatrixFilter: () => void;
+  selectedZone: string;
+  onSelectZone: (zone: string) => void;
 }
 
 export const RiskTable: React.FC<RiskTableProps> = ({
@@ -47,18 +49,39 @@ export const RiskTable: React.FC<RiskTableProps> = ({
   onClearLevelFilter,
   matrixCellFilter,
   onClearMatrixFilter,
+  selectedZone,
+  onSelectZone,
 }) => {
+  const zoneFilter = selectedZone;
+  const setZoneFilter = onSelectZone;
   const [searchQuery, setSearchQuery] = useState("");
   const [aspectFilter, setAspectFilter] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [sortField, setSortField] = useState<keyof RiskItem>("initial_risk_score");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 
-  const isManager = session?.role === "Manager";
+  const canApprove = session?.canApprove || session?.role === "Manager HSSE" || session?.role === "Senior Analyst HSSE PMSRM";
+
+  // Preset 4 Fields for PT Pertamina EP Zona 7
+  const ZONA_7_FIELDS = [
+    "Jatibarang",
+    "Subang",
+    "Tambun",
+    "OGT",
+  ];
 
   // Filtering
   const filteredRisks = useMemo(() => {
     return risks.filter((item) => {
+      // 0. Location/Field Filter
+      if (zoneFilter !== "ALL") {
+        const itemLoc = (item.location || item.zone || "Jatibarang").toLowerCase().trim();
+        const targetLoc = zoneFilter.toLowerCase().trim();
+        if (!itemLoc.includes(targetLoc) && !targetLoc.includes(itemLoc)) {
+          return false;
+        }
+      }
+
       // 1. Text Search
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -67,6 +90,9 @@ export const RiskTable: React.FC<RiskTableProps> = ({
           item.hazard_threat.toLowerCase().includes(q) ||
           (item.risk_description && item.risk_description.toLowerCase().includes(q)) ||
           (item.pic && item.pic.toLowerCase().includes(q)) ||
+          (item.location && item.location.toLowerCase().includes(q)) ||
+          (item.zone && item.zone.toLowerCase().includes(q)) ||
+          (item.project_name && item.project_name.toLowerCase().includes(q)) ||
           (item.legal_standard && item.legal_standard.toLowerCase().includes(q)) ||
           String(item.id).toLowerCase().includes(q);
         if (!matches) return false;
@@ -99,7 +125,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({
 
       return true;
     });
-  }, [risks, searchQuery, aspectFilter, statusFilter, selectedLevelFilter, matrixCellFilter]);
+  }, [risks, zoneFilter, searchQuery, aspectFilter, statusFilter, selectedLevelFilter, matrixCellFilter]);
 
   // Sorting
   const sortedRisks = useMemo(() => {
@@ -159,7 +185,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-      
+
       {/* Table Top Controls & Search Bar */}
       <div className="p-4 sm:p-5 border-b border-slate-200 space-y-3 bg-slate-50/50">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -171,10 +197,10 @@ export const RiskTable: React.FC<RiskTableProps> = ({
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">
                 {sortedRisks.length} dari {risks.length} Data
               </span>
-              {isManager && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
-                  <ShieldAlert className="w-3 h-3 text-amber-700" />
-                  Manager Mode: Approval Actions Enabled
+              {canApprove && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 flex items-center gap-1">
+                  <ShieldAlert className="w-3 h-3 text-emerald-700" />
+                  Approval Mode Enabled: {session?.role}
                 </span>
               )}
             </div>
@@ -216,25 +242,41 @@ export const RiskTable: React.FC<RiskTableProps> = ({
         {/* Filter Inputs Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2">
           {/* Search Box */}
-          <div className="lg:col-span-6 relative">
+          <div className="lg:col-span-5 relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Cari aktivitas, potensi bahaya, PIC, regulasi..."
+              placeholder="Cari aktivitas, bahaya, zona, proyek, PIC..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#005BAA] focus:ring-1 focus:ring-[#005BAA]"
             />
           </div>
 
-          {/* Aspect Filter */}
+          {/* Field Location Filter */}
           <div className="lg:col-span-3">
+            <select
+              value={zoneFilter}
+              onChange={(e) => setZoneFilter(e.target.value)}
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#005BAA] font-medium"
+            >
+              <option value="ALL">Semua Lokasi (Zona 7)</option>
+              {ZONA_7_FIELDS.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Aspect Filter */}
+          <div className="lg:col-span-2">
             <select
               value={aspectFilter}
               onChange={(e) => setAspectFilter(e.target.value)}
               className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#005BAA] font-medium"
             >
-              <option value="ALL">Semua Kategori Aspek (HSSE)</option>
+              <option value="ALL">Semua Aspek</option>
               <option value="Safety">Safety</option>
               <option value="Health">Health</option>
               <option value="Environment">Environment</option>
@@ -244,13 +286,13 @@ export const RiskTable: React.FC<RiskTableProps> = ({
           </div>
 
           {/* Status Filter */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#005BAA] font-medium"
             >
-              <option value="ALL">Semua Status Tindakan</option>
+              <option value="ALL">Semua Status</option>
               <option value="Open">🔴 Open</option>
               <option value="In Progress">🟡 In Progress</option>
               <option value="Closed">🟢 Closed</option>
@@ -306,6 +348,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({
                 const initColor = getRiskColorClass(item.initial_risk_score);
                 const resLevel = getRiskLevel(item.residual_risk_score);
                 const resColor = getRiskColorClass(item.residual_risk_score);
+                const itemLocation = item.location || item.zone || "Jatibarang";
 
                 return (
                   <tr
@@ -319,6 +362,16 @@ export const RiskTable: React.FC<RiskTableProps> = ({
 
                     {/* Aktivitas & Bahaya */}
                     <td className="py-3 px-3.5">
+                      <div className="flex items-center gap-1.5 mb-1 flex-wrap">
+                        <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-[#005BAA]/10 text-[#005BAA] border border-[#005BAA]/20">
+                          {itemLocation}
+                        </span>
+                        {item.project_name && (
+                          <span className="inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 truncate max-w-[140px]">
+                            {item.project_name}
+                          </span>
+                        )}
+                      </div>
                       <div className="font-bold text-slate-900 text-xs line-clamp-2">
                         {item.activity}
                       </div>
@@ -449,8 +502,8 @@ export const RiskTable: React.FC<RiskTableProps> = ({
                     {/* Actions */}
                     <td className="py-3 px-3.5 text-center">
                       <div className="flex items-center justify-center gap-1">
-                        {/* Manager Quick-Action Approval Button */}
-                        {isManager && item.status !== "Closed" && (
+                        {/* Manager / Senior Analyst Quick-Action Approval Button */}
+                        {canApprove && item.status !== "Closed" && (
                           <button
                             onClick={() => onApproveRisk?.(item)}
                             title="Setujui & Verifikasi Tindakan Selesai (Closed)"
@@ -467,7 +520,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
-                        
+
                         <button
                           onClick={() => onDelete(item)}
                           title="Hapus Data Risiko"

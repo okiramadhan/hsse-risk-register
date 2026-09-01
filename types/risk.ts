@@ -29,6 +29,9 @@ export interface RiskItem {
   aspect_category: AspectCategory;
   impact_category: ImpactCategory;
   risk_description: string;
+  zone?: string;
+  project_name?: string;
+  location?: string;
   // Legacy / primary control fields
   existing_control_type: ControlType;
   existing_control_desc: string;

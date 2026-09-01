@@ -1,9 +1,23 @@
 import ExcelJS from "exceljs";
 import { RiskItem } from "@/types/risk";
 
+export interface ExcelProjectMeta {
+  zone?: string;
+  project?: string;
+  routine?: string;
+  location?: string;
+  assessmentDate?: string;
+  riskOwner?: string;
+  riskCoordinator?: string;
+  phase?: string;
+  status?: string;
+  lastContract?: string;
+}
+
 export async function exportRiskRegisterToExcel(
   risks: RiskItem[],
-  filename = "HSSE_Risk_Register.xlsx"
+  filename = "HSSE_Risk_Register.xlsx",
+  projectMeta?: ExcelProjectMeta
 ) {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "HSSE Management System";
@@ -13,7 +27,7 @@ export async function exportRiskRegisterToExcel(
     views: [{ showGridLines: true }],
   });
 
-  // 1. Set Proportional Column Widths
+  // 1. Initial Column Definitions
   worksheet.columns = [
     { key: "no", width: 6 },                   // A: No
     { key: "r_id", width: 12 },                // B: R-ID
@@ -23,20 +37,20 @@ export async function exportRiskRegisterToExcel(
     { key: "risk_desc", width: 44 },           // F: Risk Description
     { key: "aspect", width: 14 },              // G: Aspek
     { key: "ex_type", width: 10 },             // H: Existing Control Type
-    { key: "ex_desc", width: 36 },             // I: Existing Control Description
-    { key: "init_l", width: 12 },              // J: Probability/Likelihood
+    { key: "ex_desc", width: 45 },             // I: Existing Control Description
+    { key: "init_l", width: 14 },              // J: Probability/Likelihood
     { key: "init_s", width: 10 },              // K: Severity
-    { key: "init_score", width: 15 },          // L: Initial Risk Level
+    { key: "init_score", width: 16 },          // L: Initial Risk Level
     { key: "add_type", width: 10 },            // M: Additional Control Type
-    { key: "add_desc", width: 36 },            // N: Additional Control Description
-    { key: "res_l", width: 12 },               // O: Probability/Likelihood
+    { key: "add_desc", width: 45 },            // N: Additional Control Description
+    { key: "res_l", width: 14 },               // O: Probability/Likelihood
     { key: "res_s", width: 10 },               // P: Severity
-    { key: "res_score", width: 15 },           // Q: Residual Risk Level
+    { key: "res_score", width: 16 },           // Q: Residual Risk Level
     { key: "pic", width: 22 },                 // R: PIC/Responsible
     { key: "due_date", width: 14 },            // S: Due Date
     { key: "status", width: 14 },              // T: Status
-    { key: "curr_score", width: 15 },          // U: Current Risk Level
-    { key: "legal", width: 38 },               // V: Legal, Standard & Information
+    { key: "curr_score", width: 16 },          // U: Current Risk Level
+    { key: "legal", width: 40 },               // V: Legal, Standard & Information
     { key: "mah", width: 10 },                 // W: MAH
   ];
 
@@ -58,17 +72,28 @@ export async function exportRiskRegisterToExcel(
   // 2. Title Row (Row 2)
   worksheet.mergeCells("D2:L2");
   const titleCell = worksheet.getCell("D2");
-  titleCell.value = "HSSE RISK REGISTER REGIONAL 2";
+  titleCell.value = "HSSE RISK REGISTER";
   titleCell.font = { name: "Calibri", size: 14, bold: true, color: { argb: "FF1E293B" } };
   titleCell.alignment = { vertical: "middle", horizontal: "center" };
 
-  // 3. Metadata Box (Rows 4 to 8)
+  // 3. Metadata Box (Rows 4 to 8) with Editable Placeholders
+  const zoneVal = projectMeta?.zone || "[Silakan isi nama Zona]";
+  const projVal = projectMeta?.project || "[Silakan isi Pekerjaan/Proyek]";
+  const routineVal = projectMeta?.routine || "[Silakan isi Rutin / Non-Rutin]";
+  const locVal = projectMeta?.location || "[Silakan isi Lokasi Lapangan]";
+  const dateVal = projectMeta?.assessmentDate || new Date().toLocaleDateString("id-ID", { dateStyle: "long" });
+  const ownerVal = projectMeta?.riskOwner || "[Silakan isi Risk Owner]";
+  const coordVal = projectMeta?.riskCoordinator || "[Silakan isi Risk Coordinator]";
+  const phaseVal = projectMeta?.phase || "[Silakan isi Fase Proyek/Operasi]";
+  const statusVal = projectMeta?.status || "[Silakan isi Status Register]";
+  const contractVal = projectMeta?.lastContract || "-";
+
   const metaRows = [
-    { row: 4, label1: "Zona", val1: "Zona 12", label2: "Risk Owner", val2: "Operations & HSSE Manager" },
-    { row: 5, label1: "Pekerjaan/Proyek", val1: "JTB - Operasi & Pemeliharaan Produksi", label2: "Risk Coordinator", val2: "HSSE Superintendent" },
-    { row: 6, label1: "Rutin/Non Rutin", val1: "Rutin & Non-Rutin", label2: "Fase", val2: "Operasi" },
-    { row: 7, label1: "Lokasi", val1: "Lapangan Gas Jambaran Tiung Biru (JTB)", label2: "Status", val2: "Live Risk Register" },
-    { row: 8, label1: "Tanggal Risk Assessment", val1: new Date().toLocaleDateString("id-ID", { dateStyle: "long" }), label2: "Kontrak Terakhir", val2: "-" },
+    { row: 4, label1: "Zona", val1: zoneVal, label2: "Risk Owner", val2: ownerVal },
+    { row: 5, label1: "Pekerjaan/Proyek", val1: projVal, label2: "Risk Coordinator", val2: coordVal },
+    { row: 6, label1: "Rutin/Non Rutin", val1: routineVal, label2: "Fase", val2: phaseVal },
+    { row: 7, label1: "Lokasi", val1: locVal, label2: "Status", val2: statusVal },
+    { row: 8, label1: "Tanggal Risk Assessment", val1: dateVal, label2: "Kontrak Terakhir", val2: contractVal },
   ];
 
   metaRows.forEach(({ row, label1, val1, label2, val2 }) => {
@@ -80,7 +105,12 @@ export async function exportRiskRegisterToExcel(
 
     const dCell = worksheet.getCell(`D${row}`);
     dCell.value = val1;
-    dCell.font = { name: "Calibri", size: 10, color: { argb: "FF0F172A" } };
+    dCell.font = {
+      name: "Calibri",
+      size: 10,
+      italic: val1.startsWith("[Silakan"),
+      color: { argb: val1.startsWith("[Silakan") ? "FF64748B" : "FF0F172A" },
+    };
     dCell.alignment = { vertical: "middle" };
 
     // Right pair (Cols E & F)
@@ -91,7 +121,12 @@ export async function exportRiskRegisterToExcel(
 
     const fCell = worksheet.getCell(`F${row}`);
     fCell.value = val2;
-    fCell.font = { name: "Calibri", size: 10, color: { argb: "FF0F172A" } };
+    fCell.font = {
+      name: "Calibri",
+      size: 10,
+      italic: val2.startsWith("[Silakan"),
+      color: { argb: val2.startsWith("[Silakan") ? "FF64748B" : "FF0F172A" },
+    };
     fCell.alignment = { vertical: "middle" };
   });
 
@@ -203,7 +238,6 @@ export async function exportRiskRegisterToExcel(
 
     hierarchyTypes.forEach((hType, hIdx) => {
       const dataRow = worksheet.getRow(startRow + hIdx);
-      dataRow.height = 24;
 
       const exDesc =
         (hType === "PPE" ? exMap.APD : exMap[hType as keyof typeof exMap]) ||
@@ -214,6 +248,13 @@ export async function exportRiskRegisterToExcel(
         (hType === "PPE" ? addMap.APD : addMap[hType as keyof typeof addMap]) ||
         (hIdx === 0 && !addMap.EL && !addMap.SUB && !addMap.EC && !addMap.AC && !addMap.APD ? item.additional_control_desc : "") ||
         "";
+
+      // Calculate dynamic row height based on text length (wrapText lines)
+      const descLength = Math.max(exDesc ? exDesc.length : 0, addDesc ? addDesc.length : 0);
+      const descLines = Math.max(1, Math.ceil(descLength / 42));
+
+      // If text is long, generously increase row height so everything is clearly visible
+      dataRow.height = Math.max(24, descLines * 19);
 
       dataRow.values = [
         index + 1,
@@ -302,6 +343,26 @@ export async function exportRiskRegisterToExcel(
 
     currentRow += 5;
   });
+
+  // Dynamic Column Auto-Expansion for Columns with Long Content
+  // (Col I: Existing Control Desc & Col N: Additional Control Desc)
+  let maxExLen = 45;
+  let maxAddLen = 45;
+  risks.forEach((r) => {
+    const exValues = Object.values(r.existing_controls || {});
+    exValues.forEach((v) => {
+      if (v && v.length > maxExLen) maxExLen = v.length;
+    });
+    const addValues = Object.values(r.additional_controls || {});
+    addValues.forEach((v) => {
+      if (v && v.length > maxAddLen) maxAddLen = v.length;
+    });
+  });
+
+  const colI = worksheet.getColumn(9); // Col I
+  const colN = worksheet.getColumn(14); // Col N
+  colI.width = Math.min(80, Math.max(45, Math.ceil(maxExLen * 0.7)));
+  colN.width = Math.min(80, Math.max(45, Math.ceil(maxAddLen * 0.7)));
 
   // 6. Generate Buffer & Trigger Browser Download
   const buffer = await workbook.xlsx.writeBuffer();

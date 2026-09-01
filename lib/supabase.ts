@@ -61,6 +61,29 @@ export async function fetchRisks(): Promise<RiskItem[]> {
       }
       
       const hydratedData = (data || []).map((row: any) => {
+        let zone = row.zone;
+        let location = row.location;
+        let activity = row.activity || "";
+
+        // If zone/location column in DB didn't exist, retrieve from tags in activity string
+        if (activity.startsWith("[LOKASI:")) {
+          const match = activity.match(/^\[LOKASI:\s*([^\]]+)\]\s*(.*)$/);
+          if (match) {
+            location = match[1].trim();
+            zone = match[1].trim();
+            activity = match[2].trim();
+          }
+        } else if (activity.startsWith("[ZONA:")) {
+          const match = activity.match(/^\[ZONA:\s*([^\]]+)\]\s*(.*)$/);
+          if (match) {
+            zone = match[1].trim();
+            location = match[1].trim();
+            activity = match[2].trim();
+          }
+        }
+
+        const effectiveLoc = location || zone || "Jatibarang";
+
         const existing_controls =
           row.existing_controls && Object.keys(row.existing_controls).length > 0
             ? row.existing_controls
@@ -73,6 +96,9 @@ export async function fetchRisks(): Promise<RiskItem[]> {
 
         return {
           ...row,
+          activity,
+          zone: effectiveLoc,
+          location: effectiveLoc,
           existing_controls,
           additional_controls,
         } as RiskItem;
@@ -123,19 +149,29 @@ export async function createRisk(item: RiskFormData): Promise<RiskItem> {
     const payload = formatSupabasePayload(item);
 
     try {
-      // 1. Try inserting full payload (including jsonb columns if they exist)
+      // 1. Try inserting full payload (including zone/project_name/controls if present in DB)
       let { data, error } = await supabase
         .from('risks')
         .insert([payload])
         .select()
         .single();
 
-      // 2. If error is column missing (e.g. additional_controls or existing_controls column not yet in DB schema)
-      if (error && (error.message?.includes('controls') || error.code === 'PGRST204')) {
-        console.warn('Retrying insert without nested JSON columns to match DB schema:', error.message);
+      // 2. If error is column missing (e.g. 'zone', 'project_name', or 'controls' not in DB schema)
+      if (error && (error.message?.includes('column') || error.code === 'PGRST204')) {
+        console.warn('Retrying insert with embedded zone tag for backward compatibility:', error.message);
+        
+        // Encode location into activity string so it permanently persists in Supabase!
         const fallbackPayload = { ...payload };
         delete fallbackPayload.existing_controls;
         delete fallbackPayload.additional_controls;
+        delete fallbackPayload.zone;
+        delete fallbackPayload.location;
+        delete fallbackPayload.project_name;
+
+        const tag = item.location || item.zone;
+        if (tag && tag.trim()) {
+          fallbackPayload.activity = `[LOKASI: ${tag.trim()}] ${fallbackPayload.activity}`;
+        }
 
         const res = await supabase
           .from('risks')
@@ -147,8 +183,13 @@ export async function createRisk(item: RiskFormData): Promise<RiskItem> {
       }
 
       if (!error && data) {
+        const cleanActivity = (data.activity || item.activity || "").replace(/^\[(LOKASI|ZONA):\s*[^\]]+\]\s*/, "");
         return {
           ...data,
+          activity: cleanActivity,
+          zone: item.zone || item.location || data.zone || data.location,
+          location: item.location || item.zone || data.location || data.zone,
+          project_name: item.project_name || data.project_name,
           existing_controls: item.existing_controls || data.existing_controls,
           additional_controls: item.additional_controls || data.additional_controls,
         } as RiskItem;
@@ -202,12 +243,20 @@ export async function updateRisk(id: string | number, item: Partial<RiskFormData
         .select()
         .single();
 
-      // 2. If table doesn't have existing_controls / additional_controls jsonb column yet
-      if (error && (error.message?.includes('controls') || error.code === 'PGRST204')) {
-        console.warn('Retrying update without nested JSON columns to match DB schema:', error.message);
+      // 2. If table doesn't have newer columns
+      if (error && (error.message?.includes('column') || error.code === 'PGRST204')) {
+        console.warn('Retrying update with embedded location tag for backward compatibility:', error.message);
         const fallbackPayload = { ...payload };
         delete fallbackPayload.existing_controls;
         delete fallbackPayload.additional_controls;
+        delete fallbackPayload.zone;
+        delete fallbackPayload.location;
+        delete fallbackPayload.project_name;
+
+        const tag = item.location || item.zone;
+        if (tag && tag.trim() && fallbackPayload.activity) {
+          fallbackPayload.activity = `[LOKASI: ${tag.trim()}] ${fallbackPayload.activity.replace(/^\[(LOKASI|ZONA):\s*[^\]]+\]\s*/, "")}`;
+        }
 
         const res = await supabase
           .from('risks')
@@ -220,8 +269,13 @@ export async function updateRisk(id: string | number, item: Partial<RiskFormData
       }
 
       if (!error && data) {
+        const cleanActivity = (data.activity || item.activity || "").replace(/^\[(LOKASI|ZONA):\s*[^\]]+\]\s*/, "");
         return {
           ...data,
+          activity: cleanActivity,
+          zone: item.zone || item.location || data.zone || data.location,
+          location: item.location || item.zone || data.location || data.zone,
+          project_name: item.project_name || data.project_name,
           existing_controls: item.existing_controls || data.existing_controls,
           additional_controls: item.additional_controls || data.additional_controls,
         } as RiskItem;

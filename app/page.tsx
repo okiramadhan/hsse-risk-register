@@ -29,6 +29,7 @@ export default function DashboardPage() {
 
   const [risks, setRisks] = useState<RiskItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedZone, setSelectedZone] = useState<string>("ALL");
 
   // Form Modal States
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -155,10 +156,11 @@ export default function DashboardPage() {
     });
   };
 
-  // Clean Custom Manager Approval Confirmation
+  // Clean Custom Manager / Senior Analyst Approval Confirmation
   const handleApproveRisk = (item: RiskItem) => {
-    if (!session || session.role !== "Manager") {
-      addToast("error", "Akses Ditolak", "Hanya Role HSSE Manager yang dapat melakukan approval mitigasi.");
+    const canUserApprove = session?.canApprove || session?.role === "Manager HSSE" || session?.role === "Senior Analyst HSSE PMSRM";
+    if (!session || !canUserApprove) {
+      addToast("error", "Akses Ditolak", "Hanya Role Senior Analyst HSSE PMSRM & Manager HSSE yang dapat melakukan approval mitigasi.");
       return;
     }
 
@@ -206,8 +208,42 @@ export default function DashboardPage() {
   };
 
   const handleExportExcel = () => {
-    exportRiskRegisterToExcel(risks, `HSSE_Risk_Register_${new Date().toISOString().split("T")[0]}.xlsx`);
-    addToast("success", "Export Berhasil", "File Excel (.xlsx) Risk Register telah diunduh.");
+    const isFiltered = selectedZone !== "ALL";
+    const exportData = isFiltered
+      ? risks.filter((r) => {
+          const itemLoc = (r.location || r.zone || "").toLowerCase();
+          return itemLoc.includes(selectedZone.toLowerCase().replace(" field", ""));
+        })
+      : risks;
+
+    const safeField = isFiltered
+      ? selectedZone.replace(/[^a-zA-Z0-9]/g, "_")
+      : "Zona_7_All_Fields";
+
+    const fileName = `HSSE_Risk_Register_Zona_7_${safeField}_${new Date().toISOString().split("T")[0]}.xlsx`;
+
+    exportRiskRegisterToExcel(
+      exportData,
+      fileName,
+      isFiltered
+        ? {
+            zone: "Zona 7 (Jawa Barat)",
+            location: selectedZone,
+            project: exportData[0]?.project_name || `Operasi & Pemeliharaan - ${selectedZone}`,
+          }
+        : {
+            zone: "Zona 7 (Jawa Barat)",
+            location: "Jatibarang, Subang, Tambun & OGT Field",
+          }
+    );
+
+    addToast(
+      "success",
+      "Export Berhasil",
+      isFiltered
+        ? `File Excel khusus ${selectedZone} (${exportData.length} data) berhasil diunduh.`
+        : `File Excel semua lapangan Zona 7 (${exportData.length} data) berhasil diunduh.`
+    );
   };
 
   const handleSelectMatrixCell = (likelihood: number, severity: number, mode: "initial" | "residual") => {
@@ -233,7 +269,22 @@ export default function DashboardPage() {
   }
 
   if (isPrintView) {
-    return <PrintReportView risks={risks} onBack={() => setIsPrintView(false)} />;
+    const isFiltered = selectedZone !== "ALL";
+    const filteredPrintRisks = isFiltered
+      ? risks.filter((r) => {
+          const itemLoc = (r.location || r.zone || "Jatibarang").toLowerCase().trim();
+          const targetLoc = selectedZone.toLowerCase().trim();
+          return itemLoc.includes(targetLoc) || targetLoc.includes(itemLoc);
+        })
+      : risks;
+
+    return (
+      <PrintReportView
+        risks={filteredPrintRisks}
+        selectedLocation={isFiltered ? selectedZone : "Semua Lokasi (Zona 7)"}
+        onBack={() => setIsPrintView(false)}
+      />
+    );
   }
 
   return (
@@ -290,6 +341,8 @@ export default function DashboardPage() {
                 onClearLevelFilter={() => setSelectedLevelFilter(null)}
                 matrixCellFilter={matrixCellFilter}
                 onClearMatrixFilter={() => setMatrixCellFilter(null)}
+                selectedZone={selectedZone}
+                onSelectZone={setSelectedZone}
               />
             </section>
           </>
@@ -297,11 +350,11 @@ export default function DashboardPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800 bg-slate-900/60 py-4 text-center text-xs text-slate-400 space-y-1">
-        <p className="text-center text-xs text-slate-500 font-medium">
-          PT Pertamina EP Cepu • Regional 2 • Zona 12 • Jambaran Tiung Biru (JTB)
+      <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500 space-y-1">
+        <p className="text-center text-xs text-slate-600 font-semibold">
+          PT Pertamina EP • Regional 2 • Zona 7 (Jatibarang Field • Subang Field • Tambun Field • OGT Field)
         </p>
-        <p className="text-center text-[10px] text-slate-400 mt-1">
+        <p className="text-center text-[10px] text-slate-400 mt-0.5">
           HSSE Risk Management System • Designed for ISO 45001 & ISO 14001 Safety Compliance
         </p>
       </footer>

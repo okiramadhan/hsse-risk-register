@@ -32,8 +32,36 @@ body {
 }
 
 @media print {
-  body {
+  @page {
+    size: landscape;
+    margin: 5mm;
+  }
+  html, body {
+    width: 100% !important;
+    height: auto !important;
     background-color: #ffffff !important;
     color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print\:hidden {
+    display: none !important;
+  }
+  .print-fit-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+  .print-fit-table th, 
+  .print-fit-table td {
+    padding: 3px 2px !important;
+    font-size: 6.5pt !important;
+    line-height: 1.15 !important;
+    hyphens: auto !important;
+  }
+  .print-fit-table th {
+    font-size: 6.2pt !important;
+    white-space: normal !important;
   }
 }

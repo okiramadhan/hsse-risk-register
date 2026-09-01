@@ -166,7 +166,7 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
     setFormData((prev) => {
       const currentMap = { ...(prev[category] || {}) };
       currentMap[type] = text;
-      
+
       // Also update primary legacy fields for backward compatibility
       const activeKeys = (Object.keys(currentMap) as ControlType[]).filter(
         (k) => currentMap[k] && currentMap[k]!.trim().length > 0
@@ -241,42 +241,42 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
     placeholder: string;
     badgeColor: string;
   }[] = [
-    {
-      type: "EL",
-      code: "EL",
-      title: "Elimination (Eliminasi Bahaya)",
-      placeholder: "Menghilangkan sumber bahaya secara total dari proses kerja...",
-      badgeColor: "bg-red-500/10 text-red-400 border-red-500/30",
-    },
-    {
-      type: "SUB",
-      code: "SUB",
-      title: "Substitution (Substitusi Bahan/Proses)",
-      placeholder: "Mengganti material/mesin berbahaya dengan alternatif yang lebih aman...",
-      badgeColor: "bg-orange-500/10 text-orange-400 border-orange-500/30",
-    },
-    {
-      type: "EC",
-      code: "EC",
-      title: "Engineering Control (Rekayasa Teknik)",
-      placeholder: "Pemasangan exhaust fan, sensor gas, barrier pelindung fisik, interlock...",
-      badgeColor: "bg-amber-500/10 text-amber-400 border-amber-500/30",
-    },
-    {
-      type: "AC",
-      code: "AC",
-      title: "Administrative Control (Administrasi & SOP)",
-      placeholder: "Izin Kerja (PTW), SOP, JSA, Training K3, Medical Check-Up (MCU), rotasi shift...",
-      badgeColor: "bg-blue-500/10 text-blue-400 border-blue-500/30",
-    },
-    {
-      type: "APD",
-      code: "APD",
-      title: "APD / PPE (Alat Pelindung Diri)",
-      placeholder: "Coverall tahan api, safety helmet, sepatu safety, safety goggles, masker/respirator...",
-      badgeColor: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
-    },
-  ];
+      {
+        type: "EL",
+        code: "EL",
+        title: "Elimination (Eliminasi Bahaya)",
+        placeholder: "Menghilangkan sumber bahaya secara total dari proses kerja...",
+        badgeColor: "bg-red-500/10 text-red-400 border-red-500/30",
+      },
+      {
+        type: "SUB",
+        code: "SUB",
+        title: "Substitution (Substitusi Bahan/Proses)",
+        placeholder: "Mengganti material/mesin berbahaya dengan alternatif yang lebih aman...",
+        badgeColor: "bg-orange-500/10 text-orange-400 border-orange-500/30",
+      },
+      {
+        type: "EC",
+        code: "EC",
+        title: "Engineering Control (Rekayasa Teknik)",
+        placeholder: "Pemasangan exhaust fan, sensor gas, barrier pelindung fisik, interlock...",
+        badgeColor: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+      },
+      {
+        type: "AC",
+        code: "AC",
+        title: "Administrative Control (Administrasi & SOP)",
+        placeholder: "Izin Kerja (PTW), SOP, JSA, Training K3, Medical Check-Up (MCU), rotasi shift...",
+        badgeColor: "bg-blue-500/10 text-blue-400 border-blue-500/30",
+      },
+      {
+        type: "APD",
+        code: "APD",
+        title: "APD / PPE (Alat Pelindung Diri)",
+        placeholder: "Coverall tahan api, safety helmet, sepatu safety, safety goggles, masker/respirator...",
+        badgeColor: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+      },
+    ];
 
   const countFilledControls = (controls?: ControlHierarchyMap) => {
     if (!controls) return 0;
@@ -313,10 +313,10 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-4xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        
+
         {/* Modal Header with Pertamina Ribbon */}
         <div className="h-1 w-full bg-gradient-to-r from-[#005BAA] via-[#94C83D] to-[#ED1C24]" />
-        
+
         <div className="px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 rounded-lg bg-[#005BAA]/10 text-[#005BAA] border border-[#005BAA]/20">
@@ -350,20 +350,18 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 min-w-[150px] py-1.5 px-3 rounded-lg text-left transition flex items-center justify-between border text-xs cursor-pointer ${
-                  isActive
-                    ? "bg-white border-[#005BAA] text-[#005BAA] shadow-xs font-bold ring-1 ring-[#005BAA]/30"
-                    : "bg-slate-200/50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-200/80"
-                }`}
+                className={`flex-1 min-w-[150px] py-1.5 px-3 rounded-lg text-left transition flex items-center justify-between border text-xs cursor-pointer ${isActive
+                  ? "bg-white border-[#005BAA] text-[#005BAA] shadow-xs font-bold ring-1 ring-[#005BAA]/30"
+                  : "bg-slate-200/50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-200/80"
+                  }`}
               >
                 <div className="truncate">
                   <div className="truncate text-[11px] font-bold">{tab.title}</div>
                   <div className="text-[9px] text-slate-500 font-normal">{tab.sub}</div>
                 </div>
                 {tab.badge && (
-                  <span className={`text-[9px] px-1.5 py-0.2 rounded font-mono font-bold ${
-                    isActive ? "bg-[#005BAA]/10 text-[#005BAA]" : "bg-slate-300/80 text-slate-700"
-                  }`}>
+                  <span className={`text-[9px] px-1.5 py-0.2 rounded font-mono font-bold ${isActive ? "bg-[#005BAA]/10 text-[#005BAA]" : "bg-slate-300/80 text-slate-700"
+                    }`}>
                     {tab.badge}
                   </span>
                 )}
@@ -385,6 +383,41 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
           {activeTab === 1 && (
             <div className="space-y-3.5 animate-in fade-in duration-150">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+
+                {/* Lokasi Lapangan (PT Pertamina EP Zona 7) */}
+                <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Lokasi Lapangan (Zona 7) <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={formData.location || formData.zone || "Jatibarang"}
+                      onChange={(e) => {
+                        handleChange("location", e.target.value);
+                        handleChange("zone", e.target.value);
+                      }}
+                      className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-[#005BAA] focus:ring-1 focus:ring-[#005BAA] font-semibold"
+                    >
+                      <option value="Jatibarang">Jatibarang</option>
+                      <option value="Subang">Subang</option>
+                      <option value="Tambun">Tambun</option>
+                      <option value="OGT">OGT (Offshore Gathering Terminal)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Nama Pekerjaan / Proyek (Opsional)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Misal: Operasi & Pemeliharaan Produksi"
+                      value={formData.project_name || ""}
+                      onChange={(e) => handleChange("project_name", e.target.value)}
+                      className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#005BAA] focus:ring-1 focus:ring-[#005BAA]"
+                    />
+                  </div>
+                </div>
+
                 <div className="md:col-span-2">
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Aktivitas / Kegiatan / Fasilitas <span className="text-red-500">*</span>
