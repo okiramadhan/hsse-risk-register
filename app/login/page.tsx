@@ -53,9 +53,6 @@ export default function LoginPage() {
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
             HSSE Risk Register
           </h1>
-          <p className="text-xs text-slate-500 font-medium">
-            Hazard Identification, Risk Assessment & Determining Control (HIRADC)
-          </p>
         </div>
 
         {/* Card Login */}
