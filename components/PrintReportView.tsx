@@ -289,19 +289,19 @@ export const PrintReportView: React.FC<PrintReportViewProps> = ({ risks, selecte
         {/* Sign-off signatures */}
         <div className="mt-4 grid grid-cols-3 gap-8 text-center text-[9px] print:mt-4 print:break-inside-avoid print:page-break-inside-avoid">
           <div className="flex flex-col items-center">
-            <p className="text-slate-600 mb-8 font-medium">Disusun Oleh (Assessor / Officer):</p>
+            <p className="text-slate-600 mb-8 font-medium">Disusun oleh:</p>
             <div className="w-48 border-b border-slate-700"></div>
-            <p className="font-bold text-slate-900 pt-1 text-[9.5px]">HSE Officer</p>
+            <p className="font-bold text-slate-900 pt-1 text-[9.5px]">Risk Owner / Risk Coordinator</p>
           </div>
           <div className="flex flex-col items-center">
-            <p className="text-slate-600 mb-8 font-medium">Ditinjau Oleh (HSE Lead / Spv):</p>
+            <p className="text-slate-600 mb-8 font-medium">Ditinjau oleh:</p>
             <div className="w-48 border-b border-slate-700"></div>
-            <p className="font-bold text-slate-900 pt-1 text-[9.5px]">HSE Coordinator / Supt</p>
+            <p className="font-bold text-slate-900 pt-1 text-[9.5px]">Senior Analyst HSSE PMSRM</p>
           </div>
           <div className="flex flex-col items-center">
-            <p className="text-slate-600 mb-8 font-medium">Disetujui Oleh (Operations Manager):</p>
+            <p className="text-slate-600 mb-8 font-medium">Disetujui oleh:</p>
             <div className="w-48 border-b border-slate-700"></div>
-            <p className="font-bold text-slate-900 pt-1 text-[9.5px]">Plant / General Manager</p>
+            <p className="font-bold text-slate-900 pt-1 text-[9.5px]">Manager HSSE</p>
           </div>
         </div>
       </div>
