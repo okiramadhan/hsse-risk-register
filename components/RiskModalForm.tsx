@@ -19,6 +19,7 @@ import {
   LIKELIHOOD_DESCRIPTIONS,
   SEVERITY_DESCRIPTIONS,
   RISK_CATEGORY_DETAILS,
+  parseControlsString,
 } from "@/lib/riskUtils";
 
 interface RiskModalFormProps {
@@ -59,7 +60,7 @@ const DEFAULT_FORM_DATA: RiskFormData = {
   residual_severity: 2,
   residual_risk_score: 4,
   pic: "",
-  due_date: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+  due_date: "",
   status: "Open",
   legal_standard: "",
 };
@@ -79,41 +80,38 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
     if (isOpen) {
       setActiveTab(1);
       if (initialData) {
-        // Normalize existing controls into map if legacy data
-        const existingControls: ControlHierarchyMap = {
+        // 1. Normalize existing controls map
+        let existingControls: ControlHierarchyMap = {
           EL: initialData.existing_controls?.EL || "",
           SUB: initialData.existing_controls?.SUB || "",
           EC: initialData.existing_controls?.EC || "",
           AC: initialData.existing_controls?.AC || "",
           APD: initialData.existing_controls?.APD || "",
         };
-        if (
-          !existingControls.EL &&
-          !existingControls.SUB &&
-          !existingControls.EC &&
-          !existingControls.AC &&
-          !existingControls.APD &&
-          initialData.existing_control_desc
-        ) {
-          existingControls[initialData.existing_control_type || "AC"] = initialData.existing_control_desc;
+
+        const hasExControls = Object.values(existingControls).some((v) => v && v.trim().length > 0);
+        if (!hasExControls && initialData.existing_control_desc) {
+          existingControls = parseControlsString(
+            initialData.existing_control_desc,
+            initialData.existing_control_type
+          );
         }
 
-        const additionalControls: ControlHierarchyMap = {
+        // 2. Normalize additional controls map
+        let additionalControls: ControlHierarchyMap = {
           EL: initialData.additional_controls?.EL || "",
           SUB: initialData.additional_controls?.SUB || "",
           EC: initialData.additional_controls?.EC || "",
           AC: initialData.additional_controls?.AC || "",
           APD: initialData.additional_controls?.APD || "",
         };
-        if (
-          !additionalControls.EL &&
-          !additionalControls.SUB &&
-          !additionalControls.EC &&
-          !additionalControls.AC &&
-          !additionalControls.APD &&
-          initialData.additional_control_desc
-        ) {
-          additionalControls[initialData.additional_control_type || "EC"] = initialData.additional_control_desc;
+
+        const hasAddControls = Object.values(additionalControls).some((v) => v && v.trim().length > 0);
+        if (!hasAddControls && initialData.additional_control_desc) {
+          additionalControls = parseControlsString(
+            initialData.additional_control_desc,
+            initialData.additional_control_type
+          );
         }
 
         setFormData({

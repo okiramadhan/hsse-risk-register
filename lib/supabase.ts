@@ -1,7 +1,7 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { RiskItem, RiskFormData } from '@/types/risk';
 import { INITIAL_MOCK_RISKS } from './mockData';
-import { calculateRiskScore } from './riskUtils';
+import { calculateRiskScore, parseControlsString } from './riskUtils';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 // Support both standard ANON_KEY and new Supabase PUBLISHABLE_KEY naming
@@ -59,7 +59,26 @@ export async function fetchRisks(): Promise<RiskItem[]> {
         console.error('Supabase fetch error:', error);
         throw error;
       }
-      return (data || []) as RiskItem[];
+      
+      const hydratedData = (data || []).map((row: any) => {
+        const existing_controls =
+          row.existing_controls && Object.keys(row.existing_controls).length > 0
+            ? row.existing_controls
+            : parseControlsString(row.existing_control_desc, row.existing_control_type);
+
+        const additional_controls =
+          row.additional_controls && Object.keys(row.additional_controls).length > 0
+            ? row.additional_controls
+            : parseControlsString(row.additional_control_desc, row.additional_control_type);
+
+        return {
+          ...row,
+          existing_controls,
+          additional_controls,
+        } as RiskItem;
+      });
+
+      return hydratedData;
     } catch (err) {
       console.error('Supabase connection error:', err);
       throw err;

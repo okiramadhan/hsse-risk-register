@@ -18,6 +18,55 @@ export const CONTROL_TYPE_SHORT: Record<ControlType, string> = {
   APD: "APD / PPE",
 };
 
+/**
+ * Parses a combined string like "[EL] foo; [SUB] bar" or "[EL] foo [SUB] bar"
+ * or single plain string into a ControlHierarchyMap
+ */
+export function parseControlsString(
+  rawDesc?: string,
+  rawType?: ControlType
+): ControlHierarchyMap {
+  const result: ControlHierarchyMap = {
+    EL: "",
+    SUB: "",
+    EC: "",
+    AC: "",
+    APD: "",
+  };
+
+  if (!rawDesc || !rawDesc.trim()) {
+    return result;
+  }
+
+  const text = rawDesc.trim();
+
+  // Pattern matches [EL], [SUB], [EC], [AC], [APD] (case-insensitive)
+  const regex = /\[(EL|SUB|EC|AC|APD)\]\s*([\s\S]*?)(?=(?:\[(?:EL|SUB|EC|AC|APD)\])|$)/gi;
+  let match: RegExpExecArray | null;
+  let matchFound = false;
+
+  while ((match = regex.exec(text)) !== null) {
+    matchFound = true;
+    const type = match[1].toUpperCase() as ControlType;
+    let content = match[2].trim();
+    // Clean trailing separator like ; or - if any
+    content = content.replace(/[;\s]+$/, "").trim();
+    if (result[type]) {
+      result[type] = `${result[type]}; ${content}`;
+    } else {
+      result[type] = content;
+    }
+  }
+
+  // If no [TAG] pattern was found, assign to the fallback single control type
+  if (!matchFound) {
+    const targetType = rawType && CONTROL_HIERARCHY_ORDER.includes(rawType) ? rawType : "AC";
+    result[targetType] = text;
+  }
+
+  return result;
+}
+
 export function getActiveControlsList(
   controlsMap?: ControlHierarchyMap,
   fallbackType?: ControlType,
@@ -25,21 +74,33 @@ export function getActiveControlsList(
 ): { type: ControlType; desc: string }[] {
   const result: { type: ControlType; desc: string }[] = [];
 
+  // Check if controlsMap has populated fields
   if (controlsMap) {
     CONTROL_HIERARCHY_ORDER.forEach((type) => {
       const desc = controlsMap[type];
-      if (desc && desc.trim()) {
+      if (desc && typeof desc === "string" && desc.trim().length > 0) {
         result.push({ type, desc: desc.trim() });
       }
     });
   }
 
-  // Fallback if controlsMap is empty but fallback exists
+  // If controlsMap was empty or absent, try parsing fallbackDesc
   if (result.length === 0 && fallbackDesc && fallbackDesc.trim()) {
-    result.push({
-      type: fallbackType || "AC",
-      desc: fallbackDesc.trim(),
+    const parsed = parseControlsString(fallbackDesc, fallbackType);
+    CONTROL_HIERARCHY_ORDER.forEach((type) => {
+      const desc = parsed[type];
+      if (desc && desc.trim().length > 0) {
+        result.push({ type, desc: desc.trim() });
+      }
     });
+
+    // If still empty (e.g. format didn't match), push as fallback
+    if (result.length === 0) {
+      result.push({
+        type: fallbackType || "AC",
+        desc: fallbackDesc.trim(),
+      });
+    }
   }
 
   return result;
