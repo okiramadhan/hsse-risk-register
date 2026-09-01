@@ -166,7 +166,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-extrabold text-slate-900">
-                Master Data Risk Register (HIRADC)
+                Master Data Risk Register
               </h2>
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">
                 {sortedRisks.length} dari {risks.length} Data

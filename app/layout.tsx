@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "HSSE Risk Register (HIRADC) System",
-  description: "Hazard Identification, Risk Assessment and Determining Control Web Application with 5x5 Heatmap Matrix",
+  title: "HSSE Risk Register System",
+  description: "Aplikasi Manajemen Penilaian dan Mitigasi Risiko K3LL Operasional JTB Field",
 };
 
 export default function RootLayout({

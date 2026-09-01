@@ -1,22 +1,24 @@
-# HSSE Risk Register (HIRADC) Web Application
+# HSSE Risk Register Web Application
 
-Aplikasi web modern untuk manajemen identifikasi bahaya, penilaian risiko K3LL, dan penentuan kendali risiko (**Hazard Identification, Risk Assessment, and Determining Control - HIRADC**) menggunakan **Next.js (App Router)**, **Tailwind CSS**, **Lucide React**, **@supabase/supabase-js**, dan **SheetJS (xlsx)**.
+Aplikasi web modern untuk manajemen identifikasi bahaya, penilaian risiko K3LL, dan penentuan kendali risiko menggunakan **Next.js (App Router)**, **Tailwind CSS**, **Lucide React**, **@supabase/supabase-js**, dan **ExcelJS**.
 
 ## ✨ Fitur Utama
-1. **Ringkasan Metrik & KPI**: Total risiko teridentifikasi, distribusi level risiko (Low, Medium, High, Extreme), status tindakan (Open, In Progress, Closed).
-2. **Interactive 5x5 Risk Heatmap**:
-   - Likelihood (1-5) vs Severity (1-5).
-   - Toggle view **Initial Risk** vs **Residual Risk**.
-   - Klik cell untuk memfilter data pada tabel secara real-time.
-3. **Formulir Asesmen HIRADC Lengkap**:
-   - Field lengkap: Activity, Hazard, Aspect (Safety/Health/Security/Environment/Social), Impact (People/Env/Asset/Reputation).
-   - Hierarchy of Controls (EL, SUB, EC, AC, APD).
+
+1. **Dashboard Manajemen Risiko Real-Time**:
+   - 6 KPI Card Metrik Risiko: Total Risiko, Kategori Risiko (High, Mod-High, Mod, Low-Mod, Low), serta status Open, In Progress, dan Closed.
+2. **Matriks Risiko 5x5 Interaktif (Heatmap)**:
+   - Visualisasi Likelihood vs. Severity dengan 5 level ALARP.
+   - Fitur klik sel matriks untuk memfilter data pada tabel secara dinamis.
+3. **Formulir Asesmen Risiko Lengkap**:
+   - Hierarki Pengendalian 5 Tingkat (Eliminasi, Substitusi, Rekayasa Teknik, Administrasi, APD).
+4. **Export & Laporan**:
+   - Export ke format Excel (.xlsx) dengan struktur kolom profesional.
+   - Fitur Print View ramah cetak (A4 Landscape / PDF).
    - Auto-preview kalkulasi skor & kategori warna risiko saat Likelihood & Severity dipilih.
 4. **Master Data Risk Table**:
    - Live Search & Multi-filter (Aspek HSSE, Status, Tingkat Risiko).
    - Modal Edit & Delete.
 5. **Export & Laporan**:
-   - Export ke format Excel (.xlsx) dengan struktur kolom HIRADC profesional.
    - Clean Print / PDF mode view siap cetak dokumen laporan resmi.
 6. **Dual Mode Storage**:
    - Otomatis tersambung ke Supabase saat env variable diisi.

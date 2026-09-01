@@ -130,8 +130,8 @@ export default function DashboardPage() {
     setActionModal({
       isOpen: true,
       type: "danger",
-      title: "Hapus Data Risiko HIRADC?",
-      description: "Data risiko yang dihapus tidak dapat dipulihkan kembali dari sistem database.",
+      title: "Hapus Data Risiko?",
+      description: `Apakah Anda yakin ingin menghapus data risiko: "${item.activity}"? Tindakan ini tidak dapat dibatalkan.`,
       details: [
         { label: "ID Risiko", value: String(item.id) },
         { label: "Aktivitas", value: item.activity },
@@ -206,8 +206,8 @@ export default function DashboardPage() {
   };
 
   const handleExportExcel = () => {
-    exportRiskRegisterToExcel(risks, `HSSE_HIRADC_Register_${new Date().toISOString().split("T")[0]}.xlsx`);
-    addToast("success", "Export Berhasil", "File Excel (.xlsx) HIRADC Risk Register telah diunduh.");
+    exportRiskRegisterToExcel(risks, `HSSE_Risk_Register_${new Date().toISOString().split("T")[0]}.xlsx`);
+    addToast("success", "Export Berhasil", "File Excel (.xlsx) Risk Register telah diunduh.");
   };
 
   const handleSelectMatrixCell = (likelihood: number, severity: number, mode: "initial" | "residual") => {
@@ -298,15 +298,15 @@ export default function DashboardPage() {
 
       {/* Footer */}
       <footer className="border-t border-slate-800 bg-slate-900/60 py-4 text-center text-xs text-slate-400 space-y-1">
-        <p className="font-semibold text-slate-300">
+        <p className="text-center text-xs text-slate-500 font-medium">
           PT Pertamina EP Cepu • Regional 2 • Zona 12 • Jambaran Tiung Biru (JTB)
         </p>
-        <p className="text-[11px] text-slate-500">
-          HSSE Risk Management System & HIRADC Assessment Tool • Designed for ISO 45001 & ISO 14001 Safety Compliance
+        <p className="text-center text-[10px] text-slate-400 mt-1">
+          HSSE Risk Management System • Designed for ISO 45001 & ISO 14001 Safety Compliance
         </p>
       </footer>
 
-      {/* HIRADC Form Modal */}
+      {/* Risk Form Modal */}
       <RiskModalForm
         isOpen={isFormOpen}
         onClose={() => {

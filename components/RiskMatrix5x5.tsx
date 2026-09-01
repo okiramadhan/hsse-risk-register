@@ -67,8 +67,8 @@ export const RiskMatrix5x5: React.FC<RiskMatrix5x5Props> = ({
             <Grid3X3 className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
-              Matriks Risiko HIRADC 5×5 (Heatmap)
+            <h2 className="text-base font-extrabold text-slate-900">
+              Matriks Risiko 5×5 (Heatmap)
             </h2>
             <span className="text-[10px] text-slate-500 hidden sm:inline">
               Likelihood (Kemungkinan) × Severity (Keparahan) • Klik kotak untuk memfilter data tabel

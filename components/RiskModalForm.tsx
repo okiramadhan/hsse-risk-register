@@ -324,7 +324,7 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900 leading-none">
-                {initialData ? "Edit Data Asesmen HIRADC" : "Input Formulir Asesmen HIRADC Baru"}
+                {initialData ? "Edit Data Asesmen Risiko" : "Input Formulir Asesmen Risiko Baru"}
               </h3>
               <p className="text-[11px] text-slate-500 mt-0.5 font-medium">
                 PT Pertamina EP Cepu • Pengelolaan hierarki kendali & kalkulasi matriks risiko operasional

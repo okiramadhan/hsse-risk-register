@@ -22,18 +22,18 @@ export const PrintReportView: React.FC<PrintReportViewProps> = ({ risks, onBack 
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Dashboard</span>
           </button>
           <span className="text-xs text-slate-300">
-            Pratinjau Cetak HIRADC Risk Register (Format Kertas Landscape A4 disarankan)
+            Pratinjau Cetak HSSE Risk Register (Format Kertas Landscape A4 disarankan)
           </span>
         </div>
         <button
           onClick={triggerPrint}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#005BAA] hover:bg-[#004C8C] text-white font-bold text-xs shadow-md"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#005BAA] hover:bg-[#004C8C] text-white font-bold text-xs shadow-md cursor-pointer"
         >
           <Printer className="w-4 h-4" />
           <span>Cetak Sekarang (Print / PDF)</span>
@@ -49,7 +49,7 @@ export const PrintReportView: React.FC<PrintReportViewProps> = ({ risks, onBack 
             <ShieldCheck className="w-10 h-10 text-[#005BAA]" />
             <div>
               <h1 className="text-lg font-black tracking-tight text-slate-900 uppercase">
-                HSSE RISK REGISTER & HIRADC REPORT
+                HSSE RISK REGISTER REPORT
               </h1>
               <p className="text-xs text-slate-600 font-medium">
                 Hazard Identification, Risk Assessment & Determining Control

@@ -39,8 +39,8 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">Hapus Data HIRADC?</h3>
-            <p className="text-xs text-slate-400">Tindakan ini tidak dapat dibatalkan.</p>
+            <h3 className="text-base font-bold text-white">Hapus Data Risiko?</h3>
+            <p className="text-xs text-slate-400 mt-1">Tindakan ini tidak dapat dibatalkan.</p>
           </div>
         </div>
 

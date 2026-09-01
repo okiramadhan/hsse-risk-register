@@ -39,9 +39,6 @@ export const Header: React.FC<HeaderProps> = ({
               <h1 className="text-base font-bold tracking-tight text-slate-900">
                 HSSE Risk Register
               </h1>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#005BAA]/10 text-[#005BAA] border border-[#005BAA]/20">
-                HIRADC
-              </span>
             </div>
             <p className="text-[11px] text-slate-500 hidden sm:block font-medium">
               Hazard Identification, Risk Assessment & Determining Control

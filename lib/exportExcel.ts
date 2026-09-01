@@ -3,7 +3,7 @@ import { RiskItem } from "@/types/risk";
 
 export async function exportRiskRegisterToExcel(
   risks: RiskItem[],
-  filename = "HSSE_Risk_Register_HIRADC.xlsx"
+  filename = "HSSE_Risk_Register.xlsx"
 ) {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "HSSE Management System";
