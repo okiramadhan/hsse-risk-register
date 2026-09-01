@@ -186,21 +186,6 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.activity.trim()) {
-      setActiveTab(1);
-      setErrorMessage("Aktivitas / Kegiatan wajib diisi (Tab 1)");
-      return;
-    }
-    if (!formData.hazard_threat.trim()) {
-      setActiveTab(1);
-      setErrorMessage("Bahaya & Ancaman (Hazard / Threat) wajib diisi (Tab 1)");
-      return;
-    }
-    if (!formData.pic.trim()) {
-      setActiveTab(4);
-      setErrorMessage("Penanggung Jawab (PIC) wajib diisi (Tab 4)");
-      return;
-    }
 
     try {
       setIsSubmitting(true);
@@ -219,6 +204,9 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
 
       const payload: RiskFormData = {
         ...formData,
+        activity: formData.activity?.trim() || "Aktivitas Operasional",
+        hazard_threat: formData.hazard_threat?.trim() || "-",
+        pic: formData.pic?.trim() || "Tim HSSE",
         existing_control_type: exPrimary,
         existing_control_desc: exDesc || formData.existing_control_desc || "-",
         additional_control_type: addPrimary,
@@ -420,11 +408,10 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
 
                 <div className="md:col-span-2">
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Aktivitas / Kegiatan / Fasilitas <span className="text-red-500">*</span>
+                    Aktivitas / Kegiatan / Fasilitas
                   </label>
                   <input
                     type="text"
-                    required
                     placeholder="Misal: PO Onshore - Kegiatan administrasi rutin / Pengelasan pipa gas"
                     value={formData.activity}
                     onChange={(e) => handleChange("activity", e.target.value)}
@@ -434,11 +421,10 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Potensi Bahaya & Ancaman (Hazard / Threat) <span className="text-red-500">*</span>
+                    Potensi Bahaya & Ancaman (Hazard / Threat)
                   </label>
                   <input
                     type="text"
-                    required
                     placeholder="Misal: H-2.08 Cold and flu viruses / Gas beracun H2S"
                     value={formData.hazard_threat}
                     onChange={(e) => handleChange("hazard_threat", e.target.value)}
@@ -693,12 +679,11 @@ export const RiskModalForm: React.FC<RiskModalFormProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    PIC (Penanggung Jawab) <span className="text-red-500">*</span>
+                    PIC (Penanggung Jawab)
                   </label>
                   <input
                     type="text"
-                    required
-                    placeholder="Nama & Jabatan PIC"
+                    placeholder="Nama & Jabatan PIC (Opsional)"
                     value={formData.pic}
                     onChange={(e) => handleChange("pic", e.target.value)}
                     className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#005BAA] focus:bg-white focus:ring-1 focus:ring-[#005BAA]"

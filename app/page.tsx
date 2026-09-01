@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Header } from "@/components/Header";
 import { MetricsSummary } from "@/components/MetricsSummary";
 import { RiskMatrix5x5 } from "@/components/RiskMatrix5x5";
+import { TopHazardAnalytics } from "@/components/TopHazardAnalytics";
 import { RiskTable } from "@/components/RiskTable";
 import { RiskModalForm } from "@/components/RiskModalForm";
 import { ActionModal, ModalType } from "@/components/ActionModal";
@@ -327,6 +328,11 @@ export default function DashboardPage() {
                 onSelectMatrixCell={handleSelectMatrixCell}
                 selectedCell={matrixCellFilter}
               />
+            </section>
+
+            {/* Top 10 High Risk - Hazard Category Analytics */}
+            <section>
+              <TopHazardAnalytics risks={risks} />
             </section>
 
             {/* Master Data Table */}

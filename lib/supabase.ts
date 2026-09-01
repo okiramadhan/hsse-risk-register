@@ -138,6 +138,23 @@ function formatSupabasePayload(item: any) {
     }
   }
 
+  // Ensure due_date is null if empty string so PostgreSQL date column doesn't throw syntax error
+  if (!cleaned.due_date || (typeof cleaned.due_date === 'string' && cleaned.due_date.trim() === '')) {
+    cleaned.due_date = null;
+  }
+
+  // Safe fallback strings for non-nullable DB columns
+  cleaned.activity = cleaned.activity?.trim() || "Aktivitas Operasional";
+  cleaned.hazard_threat = cleaned.hazard_threat?.trim() || "-";
+  cleaned.risk_description = cleaned.risk_description?.trim() || "-";
+  cleaned.pic = cleaned.pic?.trim() || "Tim HSSE";
+  cleaned.status = cleaned.status || "Open";
+  cleaned.aspect_category = cleaned.aspect_category || "Safety";
+  cleaned.impact_category = cleaned.impact_category || "People";
+  cleaned.legal_standard = cleaned.legal_standard?.trim() || "-";
+  cleaned.existing_control_desc = cleaned.existing_control_desc?.trim() || "-";
+  cleaned.additional_control_desc = cleaned.additional_control_desc?.trim() || "-";
+
   return cleaned;
 }
 

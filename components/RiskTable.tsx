@@ -14,7 +14,9 @@ import {
   ChevronDown,
   Layers,
   CheckCircle2,
-  ShieldAlert
+  ShieldAlert,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { RiskItem, AspectCategory, RiskStatus } from "@/types/risk";
 import { UserSession } from "@/types/auth";
@@ -57,8 +59,10 @@ export const RiskTable: React.FC<RiskTableProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [aspectFilter, setAspectFilter] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [sortField, setSortField] = useState<keyof RiskItem>("initial_risk_score");
+  const [sortField, setSortField] = useState<keyof RiskItem>("id");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [itemsPerPage, setItemsPerPage] = useState<number>(10);
 
   const canApprove = session?.canApprove || session?.role === "Manager HSSE" || session?.role === "Senior Analyst HSSE PMSRM";
 
@@ -108,10 +112,13 @@ export const RiskTable: React.FC<RiskTableProps> = ({
         return false;
       }
 
-      // 4. Level Filter (from KPI cards)
+      // 4. Score Level Filter
       if (selectedLevelFilter) {
-        const level = getRiskLevel(item.initial_risk_score);
-        if (level !== selectedLevelFilter) return false;
+        const score = Number(item.initial_risk_score) || (item.initial_likelihood * item.initial_severity);
+        const level = getRiskLevel(score);
+        if (level !== selectedLevelFilter) {
+          return false;
+        }
       }
 
       // 5. Matrix Cell Filter (from 5x5 heatmap click)
@@ -144,6 +151,15 @@ export const RiskTable: React.FC<RiskTableProps> = ({
       return sortDirection === "asc" ? aVal - bVal : bVal - aVal;
     });
   }, [filteredRisks, sortField, sortDirection]);
+
+  // Pagination calculation
+  const totalPages = Math.max(1, Math.ceil(sortedRisks.length / itemsPerPage));
+  const effectivePage = Math.min(currentPage, totalPages);
+
+  const paginatedRisks = useMemo(() => {
+    const startIndex = (effectivePage - 1) * itemsPerPage;
+    return sortedRisks.slice(startIndex, startIndex + itemsPerPage);
+  }, [sortedRisks, effectivePage, itemsPerPage]);
 
   const handleSort = (field: keyof RiskItem) => {
     if (sortField === field) {
@@ -306,7 +322,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({
         <table className="w-full text-left text-xs text-slate-700">
           <thead className="bg-slate-100 text-slate-700 uppercase tracking-wider text-[10px] font-bold border-b border-slate-200">
             <tr>
-              <th className="py-3 px-3.5 w-16">ID</th>
+              <th className="py-3 px-3.5 w-14 text-center">NO</th>
               <th className="py-3 px-3.5 min-w-[220px]">Aktivitas & Bahaya</th>
               <th className="py-3 px-3.5 w-28">Aspek / Dampak</th>
               <th className="py-3 px-3.5 min-w-[180px]">Kendali Eksisting</th>
@@ -335,7 +351,7 @@ export const RiskTable: React.FC<RiskTableProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
-            {sortedRisks.length === 0 ? (
+            {paginatedRisks.length === 0 ? (
               <tr>
                 <td colSpan={10} className="py-12 text-center text-slate-400">
                   <Layers className="w-8 h-8 mx-auto mb-2 opacity-40" />
@@ -343,21 +359,22 @@ export const RiskTable: React.FC<RiskTableProps> = ({
                 </td>
               </tr>
             ) : (
-              sortedRisks.map((item) => {
+              paginatedRisks.map((item, idx) => {
                 const initLevel = getRiskLevel(item.initial_risk_score);
                 const initColor = getRiskColorClass(item.initial_risk_score);
                 const resLevel = getRiskLevel(item.residual_risk_score);
                 const resColor = getRiskColorClass(item.residual_risk_score);
                 const itemLocation = item.location || item.zone || "Jatibarang";
+                const rowNumber = (effectivePage - 1) * itemsPerPage + idx + 1;
 
                 return (
                   <tr
                     key={item.id}
                     className="hover:bg-blue-50/40 transition-colors group"
                   >
-                    {/* ID */}
-                    <td className="py-3 px-3.5 font-mono text-[11px] font-bold text-slate-500">
-                      {String(item.id)}
+                    {/* Nomor Urut */}
+                    <td className="py-3 px-3.5 font-mono text-[11px] font-bold text-slate-500 text-center">
+                      {rowNumber}
                     </td>
 
                     {/* Aktivitas & Bahaya */}
@@ -537,6 +554,53 @@ export const RiskTable: React.FC<RiskTableProps> = ({
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Footer (Smooth scalability for hundreds/thousands of risks) */}
+      {sortedRisks.length > 0 && (
+        <div className="p-3.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+          <div className="flex items-center gap-2">
+            <span>Menampilkan</span>
+            <select
+              value={itemsPerPage}
+              onChange={(e) => {
+                setItemsPerPage(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+              className="bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold text-slate-800 focus:outline-none focus:border-[#005BAA]"
+            >
+              <option value={10}>10</option>
+              <option value={15}>15</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+            </select>
+            <span>dari <strong>{sortedRisks.length}</strong> data tersaring (Total: {risks.length})</span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={effectivePage <= 1}
+              className="p-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer text-slate-700"
+              title="Halaman Sebelumnya"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <span className="px-3 py-1 font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg shadow-2xs">
+              Halaman {effectivePage} dari {totalPages}
+            </span>
+
+            <button
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={effectivePage >= totalPages}
+              className="p-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer text-slate-700"
+              title="Halaman Selanjutnya"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
