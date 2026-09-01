@@ -6,17 +6,28 @@ import { BarChart3, Activity, AlertTriangle, Layers, Printer, Download, X, Eye }
 
 interface TopHazardAnalyticsProps {
   risks: RiskItem[];
+  selectedZone?: string;
 }
 
-export const TopHazardAnalytics: React.FC<TopHazardAnalyticsProps> = ({ risks }) => {
+export const TopHazardAnalytics: React.FC<TopHazardAnalyticsProps> = ({ risks, selectedZone = "ALL" }) => {
   const [viewMode, setViewMode] = useState<"HAZARD" | "ACTIVITY">("HAZARD");
   const [showPrintModal, setShowPrintModal] = useState(false);
+
+  // Filter risks by selected zone/location if active
+  const filteredRisks = useMemo(() => {
+    if (!selectedZone || selectedZone === "ALL") return risks;
+    const targetLoc = selectedZone.toLowerCase().trim();
+    return risks.filter((r) => {
+      const itemLoc = (r.location || r.zone || "Jatibarang").toLowerCase().trim();
+      return itemLoc.includes(targetLoc) || targetLoc.includes(itemLoc);
+    });
+  }, [risks, selectedZone]);
 
   // Aggregate Frequency & Max Score based on selected view mode (Hazard vs Activity)
   const analyticsData = useMemo(() => {
     const map = new Map<string, { count: number; maxScore: number; locations: Set<string> }>();
 
-    risks.forEach((item) => {
+    filteredRisks.forEach((item) => {
       let rawKey = viewMode === "HAZARD" ? item.hazard_threat : item.activity;
       rawKey = rawKey?.trim() || (viewMode === "HAZARD" ? "Unspecified Hazard" : "Aktivitas Umum");
 
@@ -51,7 +62,7 @@ export const TopHazardAnalytics: React.FC<TopHazardAnalyticsProps> = ({ risks })
     list.sort((a, b) => b.count - a.count || b.maxScore - a.maxScore);
 
     return list.slice(0, 10); // Top 10
-  }, [risks, viewMode]);
+  }, [filteredRisks, viewMode]);
 
   const maxFreq = useMemo(() => {
     if (analyticsData.length === 0) return 1;
@@ -306,8 +317,8 @@ export const TopHazardAnalytics: React.FC<TopHazardAnalyticsProps> = ({ risks })
                   </div>
                 </div>
                 <div className="text-right text-[11px] text-slate-600">
-                  <p className="font-bold text-slate-900">
-                    LAPORAN ANALISA TOP 10 {isHazard ? "HAZARD" : "ACTIVITY"}
+                  <p className="font-bold text-slate-900 uppercase">
+                    LAPORAN TOP 10 {isHazard ? "HAZARD" : "ACTIVITY"} • {selectedZone !== "ALL" ? `${selectedZone} FIELD` : "SEMUA LOKASI"}
                   </p>
                   <p>Tanggal Cetak: {new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</p>
                 </div>
@@ -318,6 +329,9 @@ export const TopHazardAnalytics: React.FC<TopHazardAnalyticsProps> = ({ risks })
                 <h1 className="text-lg font-black uppercase text-slate-900">
                   DISTRIBUSI & ANALISA TOP 10 {isHazard ? "POTENSI BAHAYA (HAZARD)" : "AKTIVITAS OPERASIONAL (ACTIVITY)"}
                 </h1>
+                <p className="text-xs text-slate-600 font-semibold">
+                  Lokasi / Lapangan: <span className="text-[#005BAA] uppercase font-bold">{selectedZone !== "ALL" ? `${selectedZone} Field` : "Seluruh Lapangan Operasional Zona 7 (Jatibarang, Subang, Tambun, OGT)"}</span> • Total Data: {filteredRisks.length} Risiko
+                </p>
               </div>
 
               {/* Grid: Table & Bar Chart side-by-side in PDF */}

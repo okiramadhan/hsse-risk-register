@@ -332,7 +332,7 @@ export default function DashboardPage() {
 
             {/* Top 10 High Risk - Hazard Category Analytics */}
             <section>
-              <TopHazardAnalytics risks={risks} />
+              <TopHazardAnalytics risks={risks} selectedZone={selectedZone} />
             </section>
 
             {/* Master Data Table */}
