@@ -1,30 +1,44 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { RiskItem } from "@/types/risk";
 import { calculateRiskScore, getRiskLevel } from "@/lib/riskUtils";
-import { ChevronDown, ChevronUp, Grid3X3 } from "lucide-react";
+import { ChevronDown, ChevronUp, Grid3X3, Printer, Download, X, Eye } from "lucide-react";
 
 interface RiskMatrix5x5Props {
   risks: RiskItem[];
+  selectedZone?: string;
   onSelectMatrixCell?: (likelihood: number, severity: number, mode: "initial" | "residual") => void;
   selectedCell?: { likelihood: number; severity: number; mode: "initial" | "residual" } | null;
 }
 
 export const RiskMatrix5x5: React.FC<RiskMatrix5x5Props> = ({
   risks,
+  selectedZone = "ALL",
   onSelectMatrixCell,
   selectedCell,
 }) => {
   const [matrixMode, setMatrixMode] = useState<"initial" | "residual">("initial");
   const [isExpanded, setIsExpanded] = useState(true);
   const [showGuideline, setShowGuideline] = useState(false);
+  const [showPrintModal, setShowPrintModal] = useState(false);
 
   const likelihoodLevels = [5, 4, 3, 2, 1];
   const severityLevels = [1, 2, 3, 4, 5];
 
-  const getCountInCell = (l: number, s: number) => {
+  // Filter risks by selected zone/location
+  const filteredRisks = useMemo(() => {
+    if (!selectedZone || selectedZone === "ALL") return risks;
+    const targetLoc = selectedZone.toLowerCase().trim();
     return risks.filter((r) => {
+      const itemLoc = (r.location || r.zone || "Jatibarang").toLowerCase().trim();
+      return itemLoc.includes(targetLoc) || targetLoc.includes(itemLoc);
+    });
+  }, [risks, selectedZone]);
+
+  const getCountInCell = (l: number, s: number) => {
+    return filteredRisks.filter((r) => {
       const itemL = matrixMode === "initial" ? r.initial_likelihood : r.residual_likelihood;
       const itemS = matrixMode === "initial" ? r.initial_severity : r.residual_severity;
       return itemL === l && itemS === s;
@@ -58,6 +72,15 @@ export const RiskMatrix5x5: React.FC<RiskMatrix5x5Props> = ({
     }
   };
 
+  const handlePrint = () => {
+    document.body.classList.add("printing-modal");
+    // Give 300ms for DOM to stabilize & CSS to take effect
+    setTimeout(() => {
+      window.print();
+      document.body.classList.remove("printing-modal");
+    }, 300);
+  };
+
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
       {/* Header with Mode Toggle & Collapse */}
@@ -77,6 +100,16 @@ export const RiskMatrix5x5: React.FC<RiskMatrix5x5Props> = ({
         </div>
 
         <div className="flex items-center gap-2.5">
+          {/* PDF Matriks Button */}
+          <button
+            onClick={() => setShowPrintModal(true)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition shadow-xs"
+            title="Pratinjau Cetak / Download PDF Matriks 5x5"
+          >
+            <Printer className="w-3.5 h-3.5 text-slate-600" />
+            <span>PDF Matriks</span>
+          </button>
+
           {/* Mode Toggle */}
           <div className="flex items-center bg-slate-200/80 p-0.5 rounded-lg border border-slate-300 text-[11px]">
             <button
@@ -315,6 +348,190 @@ export const RiskMatrix5x5: React.FC<RiskMatrix5x5Props> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {/* DEDICATED OFFICIAL PRINT PREVIEW / PDF MODAL — rendered via Portal directly into <body> */}
+      {showPrintModal && createPortal(
+        <div className="print-portal">
+          <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4 print-overlay-backdrop">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200 printable-document">
+              {/* Modal Header Toolbar (Hidden when printing) */}
+              <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between print-toolbar">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-[#005BAA] rounded-lg">
+                    <Grid3X3 className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-base text-white">
+                      Pratinjau Dokumen Cetak / PDF Matriks Risiko 5×5
+                    </h3>
+                    <p className="text-xs text-slate-300">
+                      Format Dokumen Resmi PT Pertamina EP Zona 7 • {selectedZone !== "ALL" ? `${selectedZone} Field` : "Semua Lokasi"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={handlePrint}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#005BAA] hover:bg-[#004C8C] text-white font-bold text-xs shadow-md transition cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download PDF / Cetak</span>
+                  </button>
+                  <button
+                    onClick={() => setShowPrintModal(false)}
+                    className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Document Body (Print View) */}
+              <div className="p-5 overflow-y-auto space-y-3 text-slate-900 font-sans">
+                {/* Pertamina Formal Document Header */}
+                <div className="border-b-2 border-slate-900 pb-2 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-[#005BAA] flex items-center justify-center text-white font-black text-lg">
+                      P
+                    </div>
+                    <div>
+                      <h2 className="text-base font-extrabold uppercase tracking-wide text-slate-900">
+                        PT PERTAMINA EP - REGIONAL 2 ZONA 7
+                      </h2>
+                      <p className="text-xs text-slate-600 font-medium">
+                        HSSE Management System • Executive Heatmap Risk Matrix Report
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right text-[11px] text-slate-600">
+                    <p className="font-bold text-slate-900 uppercase">
+                      LAPORAN MATRIKS RISIKO 5×5 • {selectedZone !== "ALL" ? `${selectedZone} FIELD` : "SEMUA LOKASI"}
+                    </p>
+                    <p>Tanggal Cetak: {new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</p>
+                  </div>
+                </div>
+
+                {/* Title & Metadata */}
+                <div className="text-center space-y-0.5">
+                  <h1 className="text-base font-black uppercase text-slate-900">
+                    DISTRIBUSI MATRIKS RISIKO 5×5 ({matrixMode === "initial" ? "INHERENT / AWAL" : "RESIDUAL / RESIDU"})
+                  </h1>
+                  <p className="text-xs text-slate-600 font-semibold">
+                    Lokasi / Lapangan: <span className="text-[#005BAA] uppercase font-bold">{selectedZone !== "ALL" ? `${selectedZone} Field` : "Seluruh Lapangan Operasional Zona 7 (Jatibarang, Subang, Tambun, OGT)"}</span> • Total Data: {filteredRisks.length} Risiko
+                  </p>
+                </div>
+
+                {/* Grid: 5x5 Heatmap Matrix in PDF with Legend */}
+                <div className="border border-slate-300 rounded-lg p-4 bg-white space-y-3">
+                  <div className="max-w-xl mx-auto">
+                    <div className="flex items-center">
+                      {/* Y Axis Title */}
+                      <div className="w-8 -rotate-90 text-[10px] font-bold text-slate-600 uppercase tracking-widest text-center">
+                        Likelihood
+                      </div>
+
+                      {/* Matrix Grid */}
+                      <div className="flex-1 space-y-1">
+                        {likelihoodLevels.map((l) => (
+                          <div key={l} className="flex items-center gap-2">
+                            <span className="w-6 text-right text-xs font-bold text-slate-600">L{l}</span>
+                            <div className="grid grid-cols-5 gap-2 flex-1">
+                              {severityLevels.map((s) => {
+                                const score = calculateRiskScore(l, s);
+                                const count = getCountInCell(l, s);
+
+                                return (
+                                  <div
+                                    key={s}
+                                    className={`h-9 rounded-md flex items-center justify-between px-2 text-xs border border-slate-400/50 shadow-xs ${getCellColor(
+                                      score,
+                                      count > 0
+                                    )}`}
+                                  >
+                                    <span className="opacity-90 font-bold">{score}</span>
+                                    {count > 0 ? (
+                                      <span className="px-2 py-0.5 rounded-full bg-slate-900 text-white font-black text-xs shadow-sm">
+                                        {count}
+                                      </span>
+                                    ) : (
+                                      <span className="opacity-30 text-xs">-</span>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+
+                        {/* X Axis Labels */}
+                        <div className="flex items-center gap-2 pt-2">
+                          <div className="w-6" />
+                          <div className="grid grid-cols-5 gap-2 flex-1 text-center">
+                            {severityLevels.map((s) => (
+                              <span key={s} className="text-xs font-bold text-slate-600">
+                                S{s}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="text-center text-[10px] font-bold text-slate-600 uppercase tracking-widest pt-1">
+                          Severity (Konsekuensi / Keparahan)
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Legend in PDF */}
+                  <div className="pt-2 border-t border-slate-300 flex flex-wrap items-center justify-center gap-3 text-[11px] text-slate-700">
+                    <span className="flex items-center gap-1.5 font-bold">
+                      <span className="w-3 h-3 rounded bg-emerald-500" />
+                      Kat. I Low (1-3)
+                    </span>
+                    <span className="flex items-center gap-1.5 font-bold">
+                      <span className="w-3 h-3 rounded bg-lime-500" />
+                      Kat. II Low to Mod (4)
+                    </span>
+                    <span className="flex items-center gap-1.5 font-bold">
+                      <span className="w-3 h-3 rounded bg-yellow-400" />
+                      Kat. III Mod (5-9)
+                    </span>
+                    <span className="flex items-center gap-1.5 font-bold">
+                      <span className="w-3 h-3 rounded bg-amber-500" />
+                      Kat. IV Mod to High (10-12)
+                    </span>
+                    <span className="flex items-center gap-1.5 font-bold">
+                      <span className="w-3 h-3 rounded bg-red-500 text-red-700" />
+                      Kat. V High (15-25)
+                    </span>
+                  </div>
+                </div>
+
+                {/* Formal 3 Signatures */}
+                <div className="mt-4 pt-3 grid grid-cols-3 gap-6 text-center text-[10px]">
+                  <div className="flex flex-col items-center">
+                    <p className="text-slate-600 mb-8 font-medium">Disusun oleh:</p>
+                    <div className="w-44 border-b border-slate-700"></div>
+                    <p className="font-bold text-slate-900 pt-1 text-[10.5px]">Risk Owner / Risk Coordinator</p>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <p className="text-slate-600 mb-8 font-medium">Ditinjau oleh:</p>
+                    <div className="w-44 border-b border-slate-700"></div>
+                    <p className="font-bold text-slate-900 pt-1 text-[10.5px]">Senior Analyst HSSE PMSRM</p>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <p className="text-slate-600 mb-8 font-medium">Disetujui oleh:</p>
+                    <div className="w-44 border-b border-slate-700"></div>
+                    <p className="font-bold text-slate-900 pt-1 text-[10.5px]">Manager HSSE</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );

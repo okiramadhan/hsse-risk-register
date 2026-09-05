@@ -313,6 +313,7 @@ export default function DashboardPage() {
             <section>
               <MetricsSummary
                 risks={risks}
+                selectedZone={selectedZone}
                 selectedLevelFilter={selectedLevelFilter}
                 onSelectLevelFilter={(lvl) => {
                   setSelectedLevelFilter(lvl);
@@ -325,6 +326,7 @@ export default function DashboardPage() {
             <section>
               <RiskMatrix5x5
                 risks={risks}
+                selectedZone={selectedZone}
                 onSelectMatrixCell={handleSelectMatrixCell}
                 selectedCell={matrixCellFilter}
               />

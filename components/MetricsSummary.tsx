@@ -7,17 +7,28 @@ import { getRiskLevel } from "@/lib/riskUtils";
 
 interface MetricsSummaryProps {
   risks: RiskItem[];
+  selectedZone?: string;
   selectedLevelFilter: string | null;
   onSelectLevelFilter: (level: string | null) => void;
 }
 
 export const MetricsSummary: React.FC<MetricsSummaryProps> = ({
   risks,
+  selectedZone = "ALL",
   selectedLevelFilter,
   onSelectLevelFilter,
 }) => {
+  const filteredRisks = React.useMemo(() => {
+    if (!selectedZone || selectedZone === "ALL") return risks;
+    const targetLoc = selectedZone.toLowerCase().trim();
+    return risks.filter((r) => {
+      const itemLoc = (r.location || r.zone || "Jatibarang").toLowerCase().trim();
+      return itemLoc.includes(targetLoc) || targetLoc.includes(itemLoc);
+    });
+  }, [risks, selectedZone]);
+
   const counts = {
-    total: risks.length,
+    total: filteredRisks.length,
     low: 0,
     lowModerate: 0,
     moderate: 0,
@@ -28,7 +39,7 @@ export const MetricsSummary: React.FC<MetricsSummaryProps> = ({
     closed: 0,
   };
 
-  risks.forEach((r) => {
+  filteredRisks.forEach((r) => {
     const level = getRiskLevel(r.initial_risk_score);
     if (level === "Low") counts.low++;
     else if (level === "Low to Moderate") counts.lowModerate++;

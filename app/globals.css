@@ -34,7 +34,7 @@ body {
 @media print {
   @page {
     size: landscape;
-    margin: 5mm;
+    margin: 10mm;
   }
   html, body {
     width: 100% !important;
@@ -47,6 +47,40 @@ body {
   .print\:hidden {
     display: none !important;
   }
+
+  /* ===== PRINT ISOLATION: Hide EVERYTHING except .printable-document ===== */
+  body.printing-modal > *:not(.print-portal) {
+    display: none !important;
+  }
+  body.printing-modal .print-portal > .print-overlay-backdrop {
+    position: static !important;
+    background: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  body.printing-modal .printable-document {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    page-break-after: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  /* Hide the modal toolbar in print */
+  body.printing-modal .print-toolbar {
+    display: none !important;
+  }
+
   .print-fit-table {
     width: 100% !important;
     table-layout: fixed !important;

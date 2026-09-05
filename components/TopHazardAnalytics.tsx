@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { RiskItem } from "@/types/risk";
 import { BarChart3, Activity, AlertTriangle, Layers, Printer, Download, X, Eye } from "lucide-react";
 
@@ -73,7 +74,11 @@ export const TopHazardAnalytics: React.FC<TopHazardAnalyticsProps> = ({ risks, s
   const isHazard = viewMode === "HAZARD";
 
   const handlePrint = () => {
-    window.print();
+    document.body.classList.add("printing-modal");
+    setTimeout(() => {
+      window.print();
+      document.body.classList.remove("printing-modal");
+    }, 300);
   };
 
   return (
@@ -262,177 +267,180 @@ export const TopHazardAnalytics: React.FC<TopHazardAnalyticsProps> = ({ risks, s
         </div>
       </div>
 
-      {/* PRINT PREVIEW MODAL FOR TOP HAZARD / ACTIVITY ANALYTICS */}
-      {showPrintModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-5xl w-full overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[92vh]">
-            {/* Modal Header Toolbar (Hidden during browser printing) */}
-            <div className="flex items-center justify-between px-6 py-4 bg-slate-900 text-white print:hidden">
-              <div className="flex items-center gap-2.5">
-                <div className="p-1.5 rounded-lg bg-blue-500/20 text-blue-400">
-                  <Printer className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm">
-                    Pratinjau PDF: Analisa Top 10 {isHazard ? "Hazard" : "Activity"}
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    Dokumen siap cetak / simpan sebagai PDF berstandar resmi HSSE PT Pertamina EP Zona 7.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handlePrint}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-[#005BAA] hover:bg-blue-600 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Cetak / Simpan PDF</span>
-                </button>
-                <button
-                  onClick={() => setShowPrintModal(false)}
-                  className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Document Body (Print View) */}
-            <div className="p-8 overflow-y-auto space-y-6 text-slate-900 font-sans print:p-0">
-              {/* Pertamina Formal Document Header */}
-              <div className="border-b-2 border-slate-900 pb-4 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-[#005BAA] flex items-center justify-center text-white font-black text-lg">
-                    P
+      {/* PRINT PREVIEW MODAL — rendered via Portal directly into <body> */}
+      {showPrintModal && createPortal(
+        <div className="print-portal">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4 overflow-y-auto print-overlay-backdrop">
+            <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-5xl w-full overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[92vh] printable-document">
+              {/* Modal Header Toolbar (Hidden during browser printing) */}
+              <div className="flex items-center justify-between px-6 py-4 bg-slate-900 text-white print-toolbar">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-1.5 rounded-lg bg-blue-500/20 text-blue-400">
+                    <Printer className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-base font-extrabold uppercase tracking-wide text-slate-900">
-                      PT PERTAMINA EP - REGIONAL 2 ZONA 7
-                    </h2>
-                    <p className="text-xs text-slate-600 font-medium">
-                      HSSE Management System • Executive Risk Analytics Report
+                    <h3 className="font-bold text-sm">
+                      Pratinjau PDF: Analisa Top 10 {isHazard ? "Hazard" : "Activity"}
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Dokumen siap cetak / simpan sebagai PDF berstandar resmi HSSE PT Pertamina EP Zona 7.
                     </p>
                   </div>
                 </div>
-                <div className="text-right text-[11px] text-slate-600">
-                  <p className="font-bold text-slate-900 uppercase">
-                    LAPORAN TOP 10 {isHazard ? "HAZARD" : "ACTIVITY"} • {selectedZone !== "ALL" ? `${selectedZone} FIELD` : "SEMUA LOKASI"}
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handlePrint}
+                    className="flex items-center gap-1.5 px-4 py-2 bg-[#005BAA] hover:bg-blue-600 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Cetak / Simpan PDF</span>
+                  </button>
+                  <button
+                    onClick={() => setShowPrintModal(false)}
+                    className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Document Body (Print View) */}
+              <div className="p-8 overflow-y-auto space-y-6 text-slate-900 font-sans">
+                {/* Pertamina Formal Document Header */}
+                <div className="border-b-2 border-slate-900 pb-4 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-[#005BAA] flex items-center justify-center text-white font-black text-lg">
+                      P
+                    </div>
+                    <div>
+                      <h2 className="text-base font-extrabold uppercase tracking-wide text-slate-900">
+                        PT PERTAMINA EP - REGIONAL 2 ZONA 7
+                      </h2>
+                      <p className="text-xs text-slate-600 font-medium">
+                        HSSE Management System • Executive Risk Analytics Report
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right text-[11px] text-slate-600">
+                    <p className="font-bold text-slate-900 uppercase">
+                      LAPORAN TOP 10 {isHazard ? "HAZARD" : "ACTIVITY"} • {selectedZone !== "ALL" ? `${selectedZone} FIELD` : "SEMUA LOKASI"}
+                    </p>
+                    <p>Tanggal Cetak: {new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</p>
+                  </div>
+                </div>
+
+                {/* Title & Metadata */}
+                <div className="text-center space-y-1">
+                  <h1 className="text-lg font-black uppercase text-slate-900">
+                    DISTRIBUSI & ANALISA TOP 10 {isHazard ? "POTENSI BAHAYA (HAZARD)" : "AKTIVITAS OPERASIONAL (ACTIVITY)"}
+                  </h1>
+                  <p className="text-xs text-slate-600 font-semibold">
+                    Lokasi / Lapangan: <span className="text-[#005BAA] uppercase font-bold">{selectedZone !== "ALL" ? `${selectedZone} Field` : "Seluruh Lapangan Operasional Zona 7 (Jatibarang, Subang, Tambun, OGT)"}</span> • Total Data: {filteredRisks.length} Risiko
                   </p>
-                  <p>Tanggal Cetak: {new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</p>
                 </div>
-              </div>
 
-              {/* Title & Metadata */}
-              <div className="text-center space-y-1">
-                <h1 className="text-lg font-black uppercase text-slate-900">
-                  DISTRIBUSI & ANALISA TOP 10 {isHazard ? "POTENSI BAHAYA (HAZARD)" : "AKTIVITAS OPERASIONAL (ACTIVITY)"}
-                </h1>
-                <p className="text-xs text-slate-600 font-semibold">
-                  Lokasi / Lapangan: <span className="text-[#005BAA] uppercase font-bold">{selectedZone !== "ALL" ? `${selectedZone} Field` : "Seluruh Lapangan Operasional Zona 7 (Jatibarang, Subang, Tambun, OGT)"}</span> • Total Data: {filteredRisks.length} Risiko
-                </p>
-              </div>
-
-              {/* Grid: Table & Bar Chart side-by-side in PDF */}
-              <div className="grid grid-cols-12 gap-6 items-start border border-slate-300 rounded-xl p-5 bg-white">
-                {/* Table Left (5 cols) */}
-                <div className="col-span-5 border border-slate-300 rounded-lg overflow-hidden">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-slate-100 border-b border-slate-300 font-bold text-slate-800 text-[11px]">
-                      <tr>
-                        <th className="py-2 px-3 w-10 text-center border-r border-slate-300">NO</th>
-                        <th className="py-2 px-3 border-r border-slate-300">{isHazard ? "Kategori Bahaya (Hazard)" : "Nama Aktivitas (Activity)"}</th>
-                        <th className="py-2 px-3 w-14 text-center">Freq</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 text-[11px]">
-                      {analyticsData.map((item, idx) => (
-                        <tr key={item.label}>
-                          <td className="py-2 px-3 text-center font-bold text-slate-600 border-r border-slate-300">
-                            {idx + 1}
-                          </td>
-                          <td className="py-2 px-3 font-medium text-slate-800 border-r border-slate-300">
-                            {item.label}
-                          </td>
-                          <td className="py-2 px-3 text-center font-bold text-orange-700 bg-orange-50/50">
-                            {item.count}
-                          </td>
+                {/* Grid: Table & Bar Chart side-by-side in PDF */}
+                <div className="grid grid-cols-12 gap-6 items-start border border-slate-300 rounded-xl p-5 bg-white">
+                  {/* Table Left (5 cols) */}
+                  <div className="col-span-5 border border-slate-300 rounded-lg overflow-hidden">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead className="bg-slate-100 border-b border-slate-300 font-bold text-slate-800 text-[11px]">
+                        <tr>
+                          <th className="py-2 px-3 w-10 text-center border-r border-slate-300">NO</th>
+                          <th className="py-2 px-3 border-r border-slate-300">{isHazard ? "Kategori Bahaya (Hazard)" : "Nama Aktivitas (Activity)"}</th>
+                          <th className="py-2 px-3 w-14 text-center">Freq</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Bar Chart Right (7 cols) */}
-                <div className="col-span-7 border border-slate-300 rounded-lg p-4 bg-slate-50 flex flex-col justify-between min-h-[300px]">
-                  <div className="text-center font-bold text-xs text-slate-800 mb-6 uppercase tracking-wider">
-                    Grafik Frekuensi Top 10 {isHazard ? "Hazard Category" : "Activity Category"}
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 text-[11px]">
+                        {analyticsData.map((item, idx) => (
+                          <tr key={item.label}>
+                            <td className="py-2 px-3 text-center font-bold text-slate-600 border-r border-slate-300">
+                              {idx + 1}
+                            </td>
+                            <td className="py-2 px-3 font-medium text-slate-800 border-r border-slate-300">
+                              {item.label}
+                            </td>
+                            <td className="py-2 px-3 text-center font-bold text-orange-700 bg-orange-50/50">
+                              {item.count}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
 
-                  <div className="space-y-2">
-                    <div className="h-56 flex items-end justify-between gap-2 border-b border-slate-400 pb-1 relative px-2">
-                      {analyticsData.map((item) => {
-                        const heightPercent = Math.max(15, Math.round((item.count / maxFreq) * 100));
+                  {/* Bar Chart Right (7 cols) */}
+                  <div className="col-span-7 border border-slate-300 rounded-lg p-4 bg-slate-50 flex flex-col justify-between min-h-[300px]">
+                    <div className="text-center font-bold text-xs text-slate-800 mb-6 uppercase tracking-wider">
+                      Grafik Frekuensi Top 10 {isHazard ? "Hazard Category" : "Activity Category"}
+                    </div>
 
-                        return (
+                    <div className="space-y-2">
+                      <div className="h-56 flex items-end justify-between gap-2 border-b border-slate-400 pb-1 relative px-2">
+                        {analyticsData.map((item) => {
+                          const heightPercent = Math.max(15, Math.round((item.count / maxFreq) * 100));
+
+                          return (
+                            <div
+                              key={item.label}
+                              className="flex-1 flex flex-col items-center justify-end h-full z-10"
+                            >
+                              <span className="font-mono font-black text-xs mb-1 text-slate-900">
+                                {item.count}
+                              </span>
+                              <div
+                                style={{ height: `${heightPercent}%` }}
+                                className={`w-full max-w-[36px] rounded-t-sm border border-slate-700 ${isHazard
+                                  ? "bg-[#EA580C]"
+                                  : "bg-[#005BAA]"
+                                  }`}
+                              ></div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Bottom Labels */}
+                      <div className="flex justify-between gap-2 px-1 pt-1">
+                        {analyticsData.map((item) => (
                           <div
                             key={item.label}
-                            className="flex-1 flex flex-col items-center justify-end h-full z-10"
+                            className="flex-1 text-center"
                           >
-                            <span className="font-mono font-black text-xs mb-1 text-slate-900">
-                              {item.count}
-                            </span>
-                            <div
-                              style={{ height: `${heightPercent}%` }}
-                              className={`w-full max-w-[36px] rounded-t-sm border border-slate-700 ${isHazard
-                                ? "bg-[#EA580C]"
-                                : "bg-[#005BAA]"
-                                }`}
-                            ></div>
+                            <p className="text-[9px] text-slate-700 font-bold line-clamp-2 leading-tight">
+                              {item.label}
+                            </p>
                           </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Bottom Labels */}
-                    <div className="flex justify-between gap-2 px-1 pt-1">
-                      {analyticsData.map((item) => (
-                        <div
-                          key={item.label}
-                          className="flex-1 text-center"
-                        >
-                          <p className="text-[9px] text-slate-700 font-bold line-clamp-2 leading-tight">
-                            {item.label}
-                          </p>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Formal 3 Signatures */}
-              <div className="mt-8 pt-4 grid grid-cols-3 gap-8 text-center text-[10px] print:break-inside-avoid">
-                <div className="flex flex-col items-center">
-                  <p className="text-slate-600 mb-12 font-medium">Disusun oleh:</p>
-                  <div className="w-48 border-b border-slate-700"></div>
-                  <p className="font-bold text-slate-900 pt-1 text-[10.5px]">Risk Owner / Risk Coordinator</p>
-                </div>
-                <div className="flex flex-col items-center">
-                  <p className="text-slate-600 mb-12 font-medium">Ditinjau oleh:</p>
-                  <div className="w-48 border-b border-slate-700"></div>
-                  <p className="font-bold text-slate-900 pt-1 text-[10.5px]">Senior Analyst HSSE PMSRM</p>
-                </div>
-                <div className="flex flex-col items-center">
-                  <p className="text-slate-600 mb-12 font-medium">Disetujui oleh:</p>
-                  <div className="w-48 border-b border-slate-700"></div>
-                  <p className="font-bold text-slate-900 pt-1 text-[10.5px]">Manager HSSE</p>
+                {/* Formal 3 Signatures */}
+                <div className="mt-8 pt-4 grid grid-cols-3 gap-8 text-center text-[10px]">
+                  <div className="flex flex-col items-center">
+                    <p className="text-slate-600 mb-12 font-medium">Disusun oleh:</p>
+                    <div className="w-48 border-b border-slate-700"></div>
+                    <p className="font-bold text-slate-900 pt-1 text-[10.5px]">Risk Owner / Risk Coordinator</p>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <p className="text-slate-600 mb-12 font-medium">Ditinjau oleh:</p>
+                    <div className="w-48 border-b border-slate-700"></div>
+                    <p className="font-bold text-slate-900 pt-1 text-[10.5px]">Senior Analyst HSSE PMSRM</p>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <p className="text-slate-600 mb-12 font-medium">Disetujui oleh:</p>
+                    <div className="w-48 border-b border-slate-700"></div>
+                    <p className="font-bold text-slate-900 pt-1 text-[10.5px]">Manager HSSE</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
